@@ -33,40 +33,50 @@
         </div>
 
         <div class="topbar-group">
-          <label class="sr-only" for="template-select">Plantilla base</label>
-          <select id="template-select" class="select-compact" title="Cambiar plantilla base">
-            <option value="editorial">Plantilla: Editorial Cultural</option>
-            <option value="noche">Plantilla: Noche (2 Fotos)</option>
-            <option value="show">Plantilla: Show / Recital</option>
-            <option value="claro">Plantilla: Minimalista Claro</option>
+          <label class="sr-only" for="template-select" data-i18n="templateLabel">Plantilla base</label>
+          <select id="template-select" class="select-compact" title="Cambiar plantilla base" data-i18n-title="templateTitle">
+            <option value="editorial" data-i18n="tplEditorialOpt">Plantilla: Editorial Cultural</option>
+            <option value="noche" data-i18n="tplNocheOpt">Plantilla: Noche (2 Fotos)</option>
+            <option value="show" data-i18n="tplShowOpt">Plantilla: Show / Recital</option>
+            <option value="claro" data-i18n="tplClaroOpt">Plantilla: Minimalista Claro</option>
           </select>
-          <button type="button" class="btn btn-express" id="btn-express-modal" title="Crear un flyer rápido completando solo los datos esenciales">
+          <button type="button" class="btn btn-express" id="btn-express-modal" title="Crear un flyer rápido completando solo los datos esenciales" data-i18n-title="expressBtnTitle">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Express</span>
+            <span data-i18n="expressBtn">Express</span>
           </button>
         </div>
       </div>
 
       <div class="topbar-center" role="group" aria-label="Formato del flyer">
         <div class="segmented" id="format-segmented">
-          <button type="button" class="seg-btn active" data-format="4:5" title="Instagram Post (1080×1350)">4:5 <span class="seg-sub">Post</span></button>
-          <button type="button" class="seg-btn" data-format="9:16" title="Historia / WhatsApp Status (1080×1920)">9:16 <span class="seg-sub">Historia</span></button>
-          <button type="button" class="seg-btn" data-format="1:1" title="Cuadrado / WhatsApp (1080×1080)">1:1 <span class="seg-sub">Cuadrado</span></button>
-          <button type="button" class="seg-btn" data-format="16:9" title="Horizontal / Banner (1920×1080)">16:9 <span class="seg-sub">Banner</span></button>
+          <button type="button" class="seg-btn active" data-format="4:5" title="Instagram Post (1080×1350)">4:5 <span class="seg-sub" data-i18n="fmtPost">Post</span></button>
+          <button type="button" class="seg-btn" data-format="9:16" title="Historia / WhatsApp Status (1080×1920)">9:16 <span class="seg-sub" data-i18n="fmtStory">Historia</span></button>
+          <button type="button" class="seg-btn" data-format="1:1" title="Cuadrado / WhatsApp (1080×1080)">1:1 <span class="seg-sub" data-i18n="fmtSquare">Cuadrado</span></button>
+          <button type="button" class="seg-btn" data-format="16:9" title="Horizontal / Banner (1920×1080)">16:9 <span class="seg-sub" data-i18n="fmtBanner">Banner</span></button>
         </div>
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="btn btn-ghost" id="btn-styles-modal" title="Guardar o aplicar tus estilos">
+        <button type="button" class="btn btn-ghost" id="btn-styles-modal" title="Guardar o aplicar tus estilos" data-i18n-title="stylesBtnTitle">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          <span>Estilos</span>
+          <span data-i18n="stylesBtn">Estilos</span>
         </button>
         <button type="button" class="btn btn-primary" id="btn-export-modal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Exportar</span>
+          <span data-i18n="exportBtn">Exportar</span>
         </button>
+        <div class="lang-switcher" id="lang-switcher">
+          <button type="button" class="btn btn-ghost btn-lang" id="btn-lang-toggle" title="Cambiar idioma" data-i18n-title="langTitle" aria-label="Cambiar idioma" data-i18n-aria="langTitle" aria-haspopup="menu" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span class="lang-code" id="lang-current-code">ES</span>
+          </button>
+          <div class="lang-menu" id="lang-menu" role="menu" hidden>
+            <button type="button" class="lang-option active" role="menuitem" data-set-lang="es">Español</button>
+            <button type="button" class="lang-option" role="menuitem" data-set-lang="en">English</button>
+          </div>
+        </div>
         <!-- Reemplaza href="#" por la URL de tu formulario de Google -->
-        <a href="#" id="btn-report-issue" class="btn btn-ghost btn-report" target="_blank" rel="noopener noreferrer" title="Reportar un problema o sugerencia" aria-label="Reportar un problema o sugerencia">
+        <a href="#" id="btn-report-issue" class="btn btn-ghost btn-report" target="_blank" rel="noopener noreferrer" title="Reportar un problema o sugerencia" data-i18n-title="reportTitle" aria-label="Reportar un problema o sugerencia" data-i18n-aria="reportTitle">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </a>
       </div>
@@ -79,15 +89,15 @@
         <nav class="tabs" role="tablist" aria-label="Categorías de edición">
           <button type="button" role="tab" class="tab-btn active" data-tab="images" aria-selected="true" aria-controls="panel-images" id="tab-images">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            Imágenes
+            <span data-i18n="tabImages">Imágenes</span>
           </button>
           <button type="button" role="tab" class="tab-btn" data-tab="content" aria-selected="false" aria-controls="panel-content" id="tab-content">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="12" y2="17"/></svg>
-            Secciones
+            <span data-i18n="tabSections">Secciones</span>
           </button>
           <button type="button" role="tab" class="tab-btn" data-tab="style" aria-selected="false" aria-controls="panel-style" id="tab-style">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
-            Estilo
+            <span data-i18n="tabStyle">Estilo</span>
           </button>
         </nav>
 
@@ -104,13 +114,13 @@
           <div class="canvas-frame" id="canvas-frame">
             <canvas id="flyer-canvas" width="1080" height="1350"></canvas>
             <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
-              <div class="drop-overlay-box">Suelta tu imagen aquí para agregarla al flyer</div>
+              <div class="drop-overlay-box" data-i18n="dropOverlay">Suelta tu imagen aquí para agregarla al flyer</div>
             </div>
           </div>
           <div class="stage-bar">
             <span class="stage-meta" id="stage-meta">1080 × 1350 px · Instagram Post (4:5)</span>
-            <span class="stage-tip" id="stage-tip">Arrastra una foto en el lienzo para encuadrar · Rueda para zoom</span>
-            <button type="button" class="btn-link" id="btn-reset-framing" title="Restablecer recorte de fotos">Centrar fotos</button>
+            <span class="stage-tip" id="stage-tip" data-i18n="stageTip">Arrastra una foto en el lienzo para encuadrar · Rueda para zoom</span>
+            <button type="button" class="btn-link" id="btn-reset-framing" title="Restablecer recorte de fotos" data-i18n-title="resetFramingTitle" data-i18n="resetFraming">Centrar fotos</button>
           </div>
         </div>
       </section>
@@ -121,45 +131,45 @@
   <dialog id="export-dialog" class="modal">
     <form method="dialog" class="modal-card">
       <div class="modal-header">
-        <h2>Exportar flyer</h2>
-        <button type="submit" class="icon-btn" aria-label="Cerrar">✕</button>
+        <h2 data-i18n="exportModalTitle">Exportar flyer</h2>
+        <button type="submit" class="icon-btn" aria-label="Cerrar" data-i18n-aria="closeLabel">✕</button>
       </div>
       <div class="modal-body">
         <div class="field">
-          <label for="export-filename">Nombre del archivo</label>
-          <input type="text" id="export-filename" class="input" placeholder="mi-evento-flyer">
+          <label for="export-filename" data-i18n="exportFilenameLabel">Nombre del archivo</label>
+          <input type="text" id="export-filename" class="input" placeholder="mi-evento-flyer" data-i18n-placeholder="exportFilenamePlaceholder">
         </div>
 
         <div class="field">
-          <label>Tipo de archivo</label>
+          <label data-i18n="exportTypeLabel">Tipo de archivo</label>
           <div class="segmented segmented-full" id="export-mime-group">
-            <button type="button" class="seg-btn active" data-mime="image/png">PNG <span class="seg-sub">Máxima nitidez</span></button>
-            <button type="button" class="seg-btn" data-mime="image/jpeg">JPG <span class="seg-sub">Ideal WhatsApp</span></button>
-            <button type="button" class="seg-btn" data-mime="image/webp">WebP <span class="seg-sub">Ultra liviano</span></button>
+            <button type="button" class="seg-btn active" data-mime="image/png">PNG <span class="seg-sub" data-i18n="exportPngSub">Máxima nitidez</span></button>
+            <button type="button" class="seg-btn" data-mime="image/jpeg">JPG <span class="seg-sub" data-i18n="exportJpgSub">Ideal WhatsApp</span></button>
+            <button type="button" class="seg-btn" data-mime="image/webp">WebP <span class="seg-sub" data-i18n="exportWebpSub">Ultra liviano</span></button>
           </div>
         </div>
 
         <div class="field" id="export-quality-row" hidden>
           <div class="field-row">
-            <label for="export-quality">Calidad de compresión</label>
+            <label for="export-quality" data-i18n="exportQualityLabel">Calidad de compresión</label>
             <span class="value-badge" id="export-quality-val">92%</span>
           </div>
           <input type="range" id="export-quality" min="60" max="100" value="92">
         </div>
 
         <div class="field">
-          <label>Resolución de salida</label>
+          <label data-i18n="exportResolutionLabel">Resolución de salida</label>
           <div class="segmented segmented-full" id="export-scale-group">
-            <button type="button" class="seg-btn active" data-scale="1">Estándar (1×)</button>
-            <button type="button" class="seg-btn" data-scale="1.5">Alta (1.5×)</button>
-            <button type="button" class="seg-btn" data-scale="2">Impresión (2×)</button>
+            <button type="button" class="seg-btn active" data-scale="1" data-i18n="exportScale1">Estándar (1×)</button>
+            <button type="button" class="seg-btn" data-scale="1.5" data-i18n="exportScale15">Alta (1.5×)</button>
+            <button type="button" class="seg-btn" data-scale="2" data-i18n="exportScale2">Impresión (2×)</button>
           </div>
           <p class="hint" id="export-dims-hint">Salida: 1080 × 1350 px</p>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" id="btn-copy-clipboard">Copiar imagen</button>
-        <button type="button" class="btn btn-primary" id="btn-do-export">Descargar imagen</button>
+        <button type="button" class="btn btn-ghost" id="btn-copy-clipboard" data-i18n="copyImageBtn">Copiar imagen</button>
+        <button type="button" class="btn btn-primary" id="btn-do-export" data-i18n="downloadImageBtn">Descargar imagen</button>
       </div>
     </form>
   </dialog>
@@ -168,15 +178,15 @@
   <dialog id="styles-dialog" class="modal">
     <form method="dialog" class="modal-card">
       <div class="modal-header">
-        <h2>Mis estilos y respaldos</h2>
-        <button type="submit" class="icon-btn" aria-label="Cerrar">✕</button>
+        <h2 data-i18n="stylesModalTitle">Mis estilos y respaldos</h2>
+        <button type="submit" class="icon-btn" aria-label="Cerrar" data-i18n-aria="closeLabel">✕</button>
       </div>
       <div class="modal-body">
-        <p class="hint">Guarda el estilo actual (paleta de colores, fuentes, degradados, proporciones y orden de secciones) para reutilizarlo en futuros eventos manteniendo consistencia.</p>
+        <p class="hint" data-i18n="stylesModalHint">Guarda el estilo actual (paleta de colores, fuentes, degradados, proporciones y orden de secciones) para reutilizarlo en futuros eventos manteniendo consistencia.</p>
 
         <div class="inline-form">
-          <input type="text" id="new-style-name" class="input" placeholder="Ej: Ciclo Acústico 2026">
-          <button type="button" class="btn btn-primary" id="btn-save-style">Guardar estilo</button>
+          <input type="text" id="new-style-name" class="input" placeholder="Ej: Ciclo Acústico 2026" data-i18n-placeholder="newStylePlaceholder">
+          <button type="button" class="btn btn-primary" id="btn-save-style" data-i18n="saveStyleBtn">Guardar estilo</button>
         </div>
 
         <div id="saved-styles-list" class="saved-styles-list"></div>
@@ -184,10 +194,10 @@
         <hr class="divider">
 
         <div class="backup-row">
-          <span class="hint">Respaldo completo (incluye textos y ajustes):</span>
+          <span class="hint" data-i18n="backupHint">Respaldo completo (incluye textos y ajustes):</span>
           <div class="btn-row">
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json">Exportar .json</button>
-            <label class="btn btn-ghost btn-sm" for="input-import-json">Importar .json</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json" data-i18n="exportJsonBtn">Exportar .json</button>
+            <label class="btn btn-ghost btn-sm" for="input-import-json" data-i18n="importJsonBtn">Importar .json</label>
             <input type="file" id="input-import-json" accept="application/json,.json" hidden>
           </div>
         </div>
@@ -200,106 +210,106 @@
     <form method="dialog" class="modal-card" id="express-form">
       <div class="modal-header">
         <div class="express-header-title">
-          <h2>Modo Express</h2>
-          <span class="hint">Completa lo esencial y genera tu flyer al instante</span>
+          <h2 data-i18n="expressModalTitle">Modo Express</h2>
+          <span class="hint" data-i18n="expressModalSub">Completa lo esencial y genera tu flyer al instante</span>
         </div>
-        <button type="submit" class="icon-btn" aria-label="Cerrar">✕</button>
+        <button type="submit" class="icon-btn" aria-label="Cerrar" data-i18n-aria="closeLabel">✕</button>
       </div>
 
       <div class="modal-body">
         <!-- 1. Plantilla -->
         <div class="express-section">
-          <h3 class="express-step-title">1. Plantilla</h3>
+          <h3 class="express-step-title" data-i18n="expStep1">1. Plantilla</h3>
           <div class="express-tpl-grid" id="express-template-grid">
             <button type="button" class="express-tpl-card active" data-tpl="editorial">
-              <span class="express-tpl-name">Editorial Cultural</span>
-              <span class="express-tpl-meta">Post 4:5 · Foto arriba</span>
+              <span class="express-tpl-name" data-i18n="expTplEditorialName">Editorial Cultural</span>
+              <span class="express-tpl-meta" data-i18n="expTplEditorialMeta">Post 4:5 · Foto arriba</span>
             </button>
             <button type="button" class="express-tpl-card" data-tpl="noche">
-              <span class="express-tpl-name">Noche (2 Fotos)</span>
-              <span class="express-tpl-meta">Historia 9:16 · Fondo completo</span>
+              <span class="express-tpl-name" data-i18n="expTplNocheName">Noche (2 Fotos)</span>
+              <span class="express-tpl-meta" data-i18n="expTplNocheMeta">Historia 9:16 · Fondo completo</span>
             </button>
             <button type="button" class="express-tpl-card" data-tpl="show">
-              <span class="express-tpl-name">Show / Recital</span>
-              <span class="express-tpl-meta">Cuadrado 1:1 · Impacto</span>
+              <span class="express-tpl-name" data-i18n="expTplShowName">Show / Recital</span>
+              <span class="express-tpl-meta" data-i18n="expTplShowMeta">Cuadrado 1:1 · Impacto</span>
             </button>
             <button type="button" class="express-tpl-card" data-tpl="claro">
-              <span class="express-tpl-name">Minimalista Claro</span>
-              <span class="express-tpl-meta">Post 4:5 · Fondo marfil</span>
+              <span class="express-tpl-name" data-i18n="expTplClaroName">Minimalista Claro</span>
+              <span class="express-tpl-meta" data-i18n="expTplClaroMeta">Post 4:5 · Fondo marfil</span>
             </button>
           </div>
         </div>
 
         <!-- 2. Paleta de colores -->
         <div class="express-section">
-          <h3 class="express-step-title">2. Paleta de colores</h3>
+          <h3 class="express-step-title" data-i18n="expStep2">2. Paleta de colores</h3>
           <div class="express-palette-grid" id="express-palette-grid"></div>
         </div>
 
         <!-- 3. Imágenes -->
         <div class="express-section">
           <div class="field-row">
-            <h3 class="express-step-title">3. Imagen(es) max. 3</h3>
-            <span class="hint">Opcional</span>
+            <h3 class="express-step-title" data-i18n="expStep3">3. Imagen(es) max. 3</h3>
+            <span class="hint" data-i18n="expOptional">Opcional</span>
           </div>
           <div id="express-images-thumbs" class="express-thumbs"></div>
           <label class="upload-zone" for="express-file-input" id="express-upload-label">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Subir 1, 2 o 3 imágenes desde tu equipo</span>
+            <span data-i18n="expUploadPrompt">Subir 1, 2 o 3 imágenes desde tu equipo</span>
           </label>
           <input type="file" id="express-file-input" accept="image/*" multiple hidden>
         </div>
 
         <!-- 4. Datos del evento -->
         <div class="express-section">
-          <h3 class="express-step-title">4. Datos del evento</h3>
+          <h3 class="express-step-title" data-i18n="expStep4">4. Datos del evento</h3>
 
           <div class="field">
-            <label for="exp-title">Nombre del evento</label>
-            <textarea id="exp-title" class="textarea" rows="2" placeholder="FLYER PARA EVENTO"></textarea>
+            <label for="exp-title" data-i18n="expTitleLabel">Nombre del evento</label>
+            <textarea id="exp-title" class="textarea" rows="2" placeholder="FLYER PARA EVENTO" data-i18n-placeholder="titlePlaceholder"></textarea>
           </div>
 
           <div class="field">
-            <label for="exp-subtitle">Subtítulo / Temática (opcional)</label>
-            <input type="text" id="exp-subtitle" class="input" placeholder="Evento de música, canto y arte">
+            <label for="exp-subtitle" data-i18n="expSubtitleLabel">Subtítulo / Temática (opcional)</label>
+            <input type="text" id="exp-subtitle" class="input" placeholder="Evento de música, canto y arte" data-i18n-placeholder="subtitlePlaceholder">
           </div>
 
           <div class="field-grid-2">
             <div class="field">
-              <label for="exp-datetime">Fecha y hora</label>
-              <input type="text" id="exp-datetime" class="input" placeholder="Domingo, 11 de diciembre | 19hs">
+              <label for="exp-datetime" data-i18n="expDatetimeLabel">Fecha y hora</label>
+              <input type="text" id="exp-datetime" class="input" placeholder="Domingo, 11 de diciembre | 19hs" data-i18n-placeholder="datetimePlaceholder">
             </div>
             <div class="field">
-              <label for="exp-location">Ubicación</label>
-              <input type="text" id="exp-location" class="input" placeholder="Auditorio Principal. Segundo piso">
+              <label for="exp-location" data-i18n="expLocationLabel">Ubicación</label>
+              <input type="text" id="exp-location" class="input" placeholder="Auditorio Principal. Segundo piso" data-i18n-placeholder="locationPlaceholder">
             </div>
           </div>
 
           <div class="field">
-            <label for="exp-lineup">Artistas / Lineup (opcional)</label>
-            <textarea id="exp-lineup" class="textarea" rows="3" placeholder="Invitados: Orquesta Filarmónica de Viena.&#10;Solistas: Luciano Pavarotti, Maria Callas."></textarea>
-            <p class="hint">Para poner en negritas un subtítulo, utiliza <strong>Etiqueta:</strong> (dos puntos).</p>
+            <label for="exp-lineup" data-i18n="expLineupLabel">Artistas / Lineup (opcional)</label>
+            <textarea id="exp-lineup" class="textarea" rows="3" placeholder="Invitados: Orquesta Filarmónica de Viena.&#10;Solistas: Luciano Pavarotti, Maria Callas." data-i18n-placeholder="lineupPlaceholder"></textarea>
+            <p class="hint" data-i18n-html="expLineupHintHtml">Para poner en negritas un subtítulo, utiliza <strong>Etiqueta:</strong> (dos puntos).</p>
           </div>
 
           <div class="field-grid-2">
             <div class="field">
-              <label for="exp-details">Detalles adicionales (opcional)</label>
-              <input type="text" id="exp-details" class="input" placeholder="Entrada libre y gratuita">
+              <label for="exp-details" data-i18n="expDetailsLabel">Detalles adicionales (opcional)</label>
+              <input type="text" id="exp-details" class="input" placeholder="Entrada libre y gratuita" data-i18n-placeholder="detailsPlaceholder">
             </div>
             <div class="field">
-              <label for="exp-cta">Entradas / Llamado a la acción</label>
-              <input type="text" id="exp-cta" class="input" placeholder="Reservá tu entrada">
+              <label for="exp-cta" data-i18n="expCtaLabel">Entradas / Llamado a la acción</label>
+              <input type="text" id="exp-cta" class="input" placeholder="Reservá tu entrada" data-i18n-placeholder="ctaPlaceholder">
             </div>
           </div>
 
           <div class="field-grid-2">
             <div class="field">
-              <label for="exp-ig">Instagram (opcional)</label>
-              <input type="text" id="exp-ig" class="input" placeholder="@eventocultural">
+              <label for="exp-ig" data-i18n="expIgLabel">Instagram (opcional)</label>
+              <input type="text" id="exp-ig" class="input" placeholder="@eventocultural" data-i18n-placeholder="igPlaceholder">
             </div>
             <div class="field">
-              <label for="exp-wa">WhatsApp o Web (opcional)</label>
-              <input type="text" id="exp-wa" class="input" placeholder="1123456789 o pagina.com">
+              <label for="exp-wa" data-i18n="expWaLabel">WhatsApp o Web (opcional)</label>
+              <input type="text" id="exp-wa" class="input" placeholder="1123456789 o pagina.com" data-i18n-placeholder="expWaPlaceholder">
             </div>
           </div>
         </div>
@@ -307,16 +317,16 @@
 
       <div class="modal-footer modal-footer-between">
         <div class="btn-row">
-          <button type="button" class="btn btn-ghost btn-icon-sq" id="btn-express-clear" title="Limpiar campos" aria-label="Limpiar campos">
+          <button type="button" class="btn btn-ghost btn-icon-sq" id="btn-express-clear" title="Limpiar campos" data-i18n-title="expClearTitle" aria-label="Limpiar campos" data-i18n-aria="expClearTitle">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
           </button>
-          <button type="button" class="btn btn-ghost btn-icon-sq" id="btn-express-sample" title="Llenar con datos de ejemplo" aria-label="Llenar con datos de ejemplo">
+          <button type="button" class="btn btn-ghost btn-icon-sq" id="btn-express-sample" title="Llenar con datos de ejemplo" data-i18n-title="expSampleTitle" aria-label="Llenar con datos de ejemplo" data-i18n-aria="expSampleTitle">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
           </button>
         </div>
         <div class="btn-row">
-          <button type="submit" class="btn btn-ghost">Cancelar</button>
-          <button type="button" class="btn btn-primary" id="btn-express-apply">Generar flyer</button>
+          <button type="submit" class="btn btn-ghost" data-i18n="cancelBtn">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btn-express-apply" data-i18n="generateFlyerBtn">Generar flyer</button>
         </div>
       </div>
     </form>
@@ -326,15 +336,15 @@
   <dialog id="confirm-dialog" class="modal modal-confirm">
     <form method="dialog" class="modal-card">
       <div class="modal-header">
-        <h2 id="confirm-title">Confirmar acción</h2>
-        <button type="submit" class="icon-btn" aria-label="Cerrar">✕</button>
+        <h2 id="confirm-title" data-i18n="confirmDefaultTitle">Confirmar acción</h2>
+        <button type="submit" class="icon-btn" aria-label="Cerrar" data-i18n-aria="closeLabel">✕</button>
       </div>
       <div class="modal-body">
         <p class="confirm-message" id="confirm-message"></p>
       </div>
       <div class="modal-footer">
-        <button type="submit" class="btn btn-ghost">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-confirm-ok">Confirmar</button>
+        <button type="submit" class="btn btn-ghost" data-i18n="cancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ok" data-i18n="confirmDefaultOk">Confirmar</button>
       </div>
     </form>
   </dialog>
@@ -342,6 +352,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Scripts clásicos sin servidor requerido (funcionan directo abriendo index.html) -->
+  <script defer src="js/i18n.js"></script>
   <script defer src="js/presets.js"></script>
   <script defer src="js/state.js"></script>
   <script defer src="js/renderer.js"></script>

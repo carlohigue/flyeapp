@@ -1,0 +1,627 @@
+(function (global) {
+  'use strict';
+
+  const Flyeapp = (global.Flyeapp = global.Flyeapp || {});
+
+  const STORAGE_KEY_LANG = 'flyeapp_lang_v1';
+  const listeners = new Set();
+
+  const DICT = {
+    es: {
+      pageTitle: 'Flyeapp — Creador simple de flyers para eventos',
+      templateLabel: 'Plantilla base',
+      templateTitle: 'Cambiar plantilla base',
+      tplEditorialOpt: 'Plantilla: Editorial Cultural',
+      tplNocheOpt: 'Plantilla: Noche (2 Fotos)',
+      tplShowOpt: 'Plantilla: Show / Recital',
+      tplClaroOpt: 'Plantilla: Minimalista Claro',
+      expressBtn: 'Express',
+      expressBtnTitle: 'Crear un flyer rápido completando solo los datos esenciales',
+      fmtPost: 'Post',
+      fmtStory: 'Historia',
+      fmtSquare: 'Cuadrado',
+      fmtBanner: 'Banner',
+      fmt45Name: 'Instagram Post (4:5)',
+      fmt916Name: 'Historia / WhatsApp (9:16)',
+      fmt11Name: 'Cuadrado / WhatsApp (1:1)',
+      fmt169Name: 'Banner Horizontal (16:9)',
+      stylesBtn: 'Estilos',
+      stylesBtnTitle: 'Guardar o aplicar tus estilos',
+      exportBtn: 'Exportar',
+      reportTitle: 'Reportar un problema o sugerencia',
+      langTitle: 'Cambiar idioma',
+      tabImages: 'Imágenes',
+      tabSections: 'Secciones',
+      tabStyle: 'Estilo',
+      dropOverlay: 'Suelta tu imagen aquí para agregarla al flyer',
+      stageTip: 'Arrastra una foto en el lienzo para encuadrar · Rueda para zoom',
+      resetFraming: 'Centrar fotos',
+      resetFramingTitle: 'Restablecer recorte de fotos',
+      closeLabel: 'Cerrar',
+
+      // Panel Imágenes
+      imgRatioTitle: 'Proporción de imagen',
+      imgPlacement: 'Ubicación de las fotos',
+      posTop: 'Arriba',
+      posBottom: 'Abajo',
+      photosTitle: 'Fotos ({count}/3)',
+      addPhoto: '+ Agregar foto',
+      noPhotosPrompt: 'Sin fotos — subir una imagen o arrastrarla aquí',
+      imageN: 'Imagen {n}',
+      imgLoaded: 'Imagen cargada',
+      imgExampleSuffix: ' (ejemplo)',
+      imgExampleFallback: 'Ejemplo — sube tu propia foto',
+      moveUp: 'Subir',
+      moveDown: 'Bajar',
+      removeImageTitle: 'Remover imagen',
+      changePhoto: 'Cambiar foto',
+      uploadPhoto: 'Subir foto',
+      removeBtn: 'Quitar',
+      removeThisImageTitle: 'Quitar esta imagen',
+      cropZoom: 'Recorte / Zoom',
+      panX: 'Encuadre X',
+      panY: 'Encuadre Y',
+      brightness: 'Brillo (oscurecer / aclarar)',
+      contrast: 'Contraste',
+      saturation: 'Saturación',
+      relativeSpace: 'Espacio relativo de esta foto',
+      transitionTitle: 'Transición, degradado y fondo',
+      fadeLegibility: 'Degradado inferior de legibilidad',
+      fadePhotoBg: 'Degradado entre foto y fondo',
+      fadeBetween: 'Degradado entre imágenes',
+      tintLabel: 'Tinte / veladura sobre fotos',
+      vignetteLabel: 'Viñeta (bordes oscuros)',
+
+      // Panel Secciones
+      sectionsIntro: 'Activa, edita y reordena las categorías de tu evento. El pie queda anclado abajo automáticamente.',
+      toggleSectionTitle: 'Activar o desactivar {label}',
+      moveSecUp: 'Subir sección',
+      moveSecDown: 'Bajar sección',
+      sec_datetime: 'Fecha y hora',
+      sec_title: 'Nombre del evento',
+      sec_divider: 'Separador visual',
+      sec_subtitle: 'Subtítulo / Temática',
+      sec_lineup: 'Artistas / Lineup',
+      sec_location: 'Ubicación del evento',
+      sec_details: 'Detalles adicionales',
+      sec_cta: 'Entradas / Llamado a la acción',
+      sec_socials: 'Redes sociales',
+      sec_qr: 'Código QR',
+      sec_footer: 'Pie / Organizadores y logos',
+
+      divLine: 'Línea —',
+      divAccent: 'Acento',
+      divPlus: 'Símbolo +',
+      divHidden: 'Oculto',
+      qrLoadedPreview: 'QR cargado',
+      qrEmptyPreview: 'Sin imagen QR',
+      logosCount: '{n} logo(s) · ',
+
+      titleFieldLabel: 'Título (usa Enter para cortar líneas)',
+      titlePlaceholder: 'FLYER PARA EVENTO',
+      datetimeFieldLabel: 'Fecha y hora',
+      datetimePlaceholder: 'Domingo, 11 de diciembre | 19hs',
+      visualStyleLabel: 'Estilo visual',
+      styleText: 'Texto',
+      stylePill: 'Etiqueta (Pill)',
+      dividerTypeLabel: 'Tipo de separador',
+      subtitleFieldLabel: 'Subtítulo / Obra / Temática',
+      subtitlePlaceholder: 'Evento de música, canto y arte',
+      italicLabel: 'Cursiva',
+      uppercaseLabel: 'Mayúsculas',
+      lineupFieldLabel: 'Artistas, invitados o créditos',
+      lineupPlaceholder: 'Invitados: Orquesta Filarmónica de Viena, Coro Real de Cámara.\nSolistas: Luciano Pavarotti, Maria Callas.\nDirección: Wolfgang A. Mozart',
+      lineupHintHtml: 'Para poner en negritas un subtítulo, utiliza <strong>Etiqueta:</strong> (dos puntos). Esto va a colocar el texto que pones antes de los dos puntos en negritas.',
+      locationFieldLabel: 'Lugar / Dirección',
+      locationPlaceholder: 'Auditorio Principal. Segundo piso',
+      locationSecLabel: 'Detalle de sala / piso (opcional)',
+      locationSecPlaceholder: 'Sala General',
+      showPinLabel: 'Mostrar ícono de ubicación',
+      detailsFieldLabel: 'Detalles de interés',
+      detailsPlaceholder: 'Entrada libre y gratuita por orden de llegada',
+      ctaFieldLabel: 'Entradas o llamado a la acción',
+      ctaPlaceholder: 'Reservá tu entrada',
+      styleLabel: 'Estilo',
+      styleCtaPill: 'Botón destacado',
+      webLinkLabel: 'Web / Link',
+      igPlaceholder: '@eventocultural',
+      waPlaceholder: '1123456789',
+      ttPlaceholder: '@tiktok',
+      webPlaceholder: 'pagina.com/evento',
+      qrImageFieldLabel: 'Imagen del código QR',
+      qrChangeBtn: 'Cambiar imagen QR',
+      qrUploadBtn: 'Subir imagen QR',
+      qrLabelField: 'Texto junto al QR (opcional)',
+      qrLabelPlaceholder: 'Escaneá para más info',
+      qrSizeLabel: 'Tamaño del QR',
+      qrFrameToggle: 'Marco blanco (recomendado para escanear)',
+      footerTextLabel: 'Organizadores / créditos al pie',
+      footerPlaceholder: 'GRAN AUDITORIO · Ciclo Cultural',
+      footerLogosLabel: 'Logos PNG al pie (hasta 2)',
+      uploadLogoBtn: '+ Subir logo',
+      removeLogoTitle: 'Quitar logo',
+      adaptLogosToggle: 'Adaptar color de logos al texto (blanco/oscuro)',
+
+      // Panel Estilo
+      palettesTitle: 'Patrón de colores (Paletas)',
+      pal_burdeos: 'Burdeos Sinfónico',
+      pal_criolla: 'Noche Criolla',
+      pal_escenario: 'Azul Escenario',
+      pal_acustico: 'Bosque Acústico',
+      pal_jazz: 'Púrpura Jazz',
+      pal_danza: 'Monocromo Danza',
+      pal_terracota: 'Terracota Folk',
+      pal_marfil: 'Marfil Claro',
+      colorBg: 'Fondo',
+      colorAccent: 'Acento',
+      colorPrimary: 'Texto principal',
+      colorSecondary: 'Texto secundario',
+      bgFinishLabel: 'Acabado del fondo',
+      bgSolid: 'Sólido',
+      bgGradient: 'Degradado',
+      bgVignette: 'Viñeta',
+      bgGrain: 'Grano',
+      accentBarToggle: 'Franja inferior de color',
+      typoAlignTitle: 'Tipografía y alineación',
+      fontFamilyLabel: 'Familia tipográfica',
+      font_editorial: 'Editorial Sans (Contundente)',
+      font_serif: 'Escenario Serif (Elegante)',
+      font_display: 'Impacto Display (Show / Danza)',
+      font_classic: 'Clásica Moderna (Lírica / Jazz)',
+      font_garamond: 'Garamond (Clásica / Literaria)',
+      textAlignLabel: 'Alineación del texto',
+      alignLeft: 'Izquierda',
+      alignCenter: 'Centro',
+      titleUpperToggle: 'Título en MAYÚSCULAS',
+      titleSizeLabel: 'Tamaño del título',
+      textScaleLabel: 'Escala general del texto',
+      textOffsetLabel: 'Posición vertical del texto',
+      sectionGapLabel: 'Espaciado entre secciones',
+      textShadowLabel: 'Sombra de legibilidad',
+
+      // Modal Exportar
+      exportModalTitle: 'Exportar flyer',
+      exportFilenameLabel: 'Nombre del archivo',
+      exportFilenamePlaceholder: 'mi-evento-flyer',
+      exportTypeLabel: 'Tipo de archivo',
+      exportPngSub: 'Máxima nitidez',
+      exportJpgSub: 'Ideal WhatsApp',
+      exportWebpSub: 'Ultra liviano',
+      exportQualityLabel: 'Calidad de compresión',
+      exportResolutionLabel: 'Resolución de salida',
+      exportScale1: 'Estándar (1×)',
+      exportScale15: 'Alta (1.5×)',
+      exportScale2: 'Impresión (2×)',
+      exportDimsHint: 'Salida: {w} × {h} px ({name})',
+      copyImageBtn: 'Copiar imagen',
+      downloadImageBtn: 'Descargar imagen',
+
+      // Modal Estilos
+      stylesModalTitle: 'Mis estilos y respaldos',
+      stylesModalHint: 'Guarda el estilo actual (paleta de colores, fuentes, degradados, proporciones y orden de secciones) para reutilizarlo en futuros eventos manteniendo consistencia.',
+      newStylePlaceholder: 'Ej: Ciclo Acústico 2026',
+      saveStyleBtn: 'Guardar estilo',
+      noSavedStyles: 'Todavía no guardaste ningún estilo propio.',
+      applyBtn: 'Aplicar',
+      deleteTitle: 'Eliminar',
+      backupHint: 'Respaldo completo (incluye textos y ajustes):',
+      exportJsonBtn: 'Exportar .json',
+      importJsonBtn: 'Importar .json',
+
+      // Modal Express
+      expressModalTitle: 'Modo Express',
+      expressModalSub: 'Completa lo esencial y genera tu flyer al instante',
+      expStep1: '1. Plantilla',
+      expTplEditorialName: 'Editorial Cultural',
+      expTplEditorialMeta: 'Post 4:5 · Foto arriba',
+      expTplNocheName: 'Noche (2 Fotos)',
+      expTplNocheMeta: 'Historia 9:16 · Fondo completo',
+      expTplShowName: 'Show / Recital',
+      expTplShowMeta: 'Cuadrado 1:1 · Impacto',
+      expTplClaroName: 'Minimalista Claro',
+      expTplClaroMeta: 'Post 4:5 · Fondo marfil',
+      expStep2: '2. Paleta de colores',
+      expStep3: '3. Imagen(es) max. 3',
+      expOptional: 'Opcional',
+      expUploadPrompt: 'Subir 1, 2 o 3 imágenes desde tu equipo',
+      expAddAnotherPhoto: 'Agregar otra imagen ({count}/3)',
+      expStep4: '4. Datos del evento',
+      expTitleLabel: 'Nombre del evento',
+      expSubtitleLabel: 'Subtítulo / Temática (opcional)',
+      expDatetimeLabel: 'Fecha y hora',
+      expLocationLabel: 'Ubicación',
+      expLineupLabel: 'Artistas / Lineup (opcional)',
+      expLineupHintHtml: 'Para poner en negritas un subtítulo, utiliza <strong>Etiqueta:</strong> (dos puntos).',
+      expDetailsLabel: 'Detalles adicionales (opcional)',
+      expCtaLabel: 'Entradas / Llamado a la acción',
+      expIgLabel: 'Instagram (opcional)',
+      expWaLabel: 'WhatsApp o Web (opcional)',
+      expWaPlaceholder: '1123456789 o pagina.com',
+      expClearTitle: 'Limpiar campos',
+      expSampleTitle: 'Llenar con datos de ejemplo',
+      cancelBtn: 'Cancelar',
+      generateFlyerBtn: 'Generar flyer',
+
+      // Confirmaciones
+      confirmDefaultTitle: 'Confirmar acción',
+      confirmDefaultOk: 'Confirmar',
+      confirmClearTitle: '¿Limpiar todos los campos?',
+      confirmClearMsg: 'Se borrarán los textos y las imágenes cargadas en el Modo Express.',
+      confirmClearOk: 'Sí, limpiar',
+      confirmSampleTitle: '¿Reemplazar con datos de ejemplo?',
+      confirmSampleMsg: 'Esto sobrescribirá los textos actuales del formulario con la información de ejemplo.',
+      confirmSampleOk: 'Sí, reemplazar',
+
+      // Toasts
+      toastTemplateLoaded: 'Plantilla cargada',
+      toastFramingReset: 'Encuadre de fotos restablecido',
+      toastReportConfig: 'Agrega la URL de tu formulario de Google en index.html (#btn-report-issue)',
+      toastPhotoLoaded: 'Imagen cargada: {name}',
+      toastPhotoAdded: 'Foto agregada: {name}',
+      toastPhotoRemoved: 'Imagen removida',
+      toastQrLoaded: 'Código QR cargado',
+      toastQrRemoved: 'Imagen QR quitada',
+      toastStyleSaved: 'Estilo guardado: {name}',
+      toastStyleApplied: 'Estilo aplicado manteniendo tus textos y fotos',
+      toastJsonExported: 'Proyecto exportado en .json',
+      toastJsonImported: 'Proyecto importado correctamente',
+      toastJsonInvalid: 'El archivo JSON no es válido',
+      toastDownloaded: 'Descargado: {file}',
+      toastExportError: 'No se pudo exportar la imagen: {err}',
+      toastClipboardUnsupported: 'Tu navegador no permite copiar imágenes directo; usa Descargar.',
+      toastClipboardCopied: 'Flyer copiado al portapapeles (listo para pegar en WhatsApp)',
+      toastClipboardFailed: 'No se pudo copiar al portapapeles en este modo; usa Descargar.',
+      toastExpressGenerated: '¡Flyer generado! Ya puedes exportarlo o ajustarlo.',
+      toastLangChanged: 'Idioma cambiado a Español',
+
+      // Placeholders de ejemplo
+      phOrquesta: 'Ejemplo: Orquesta y Tango',
+      phBallet: 'Ejemplo: Ballet Clásico',
+      phOpera: 'Ejemplo: Ópera en Teatro'
+    },
+
+    en: {
+      pageTitle: 'Flyeapp — Simple event flyer creator',
+      templateLabel: 'Base template',
+      templateTitle: 'Switch base template',
+      tplEditorialOpt: 'Template: Cultural Editorial',
+      tplNocheOpt: 'Template: Night (2 Photos)',
+      tplShowOpt: 'Template: Show / Live Gig',
+      tplClaroOpt: 'Template: Light Minimal',
+      expressBtn: 'Express',
+      expressBtnTitle: 'Create a quick flyer by filling in just the essential details',
+      fmtPost: 'Post',
+      fmtStory: 'Story',
+      fmtSquare: 'Square',
+      fmtBanner: 'Banner',
+      fmt45Name: 'Instagram Post (4:5)',
+      fmt916Name: 'Story / WhatsApp Status (9:16)',
+      fmt11Name: 'Square / WhatsApp (1:1)',
+      fmt169Name: 'Horizontal Banner (16:9)',
+      stylesBtn: 'Styles',
+      stylesBtnTitle: 'Save or apply your styles',
+      exportBtn: 'Export',
+      reportTitle: 'Report an issue or suggestion',
+      langTitle: 'Change language',
+      tabImages: 'Images',
+      tabSections: 'Sections',
+      tabStyle: 'Style',
+      dropOverlay: 'Drop your image here to add it to the flyer',
+      stageTip: 'Drag a photo on the canvas to frame · Scroll to zoom',
+      resetFraming: 'Center photos',
+      resetFramingTitle: 'Reset photo cropping and framing',
+      closeLabel: 'Close',
+
+      // Images Panel
+      imgRatioTitle: 'Image proportion',
+      imgPlacement: 'Photo placement',
+      posTop: 'Top',
+      posBottom: 'Bottom',
+      photosTitle: 'Photos ({count}/3)',
+      addPhoto: '+ Add photo',
+      noPhotosPrompt: 'No photos — upload an image or drag it here',
+      imageN: 'Image {n}',
+      imgLoaded: 'Uploaded image',
+      imgExampleSuffix: ' (sample)',
+      imgExampleFallback: 'Sample — upload your own photo',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
+      removeImageTitle: 'Remove image',
+      changePhoto: 'Change photo',
+      uploadPhoto: 'Upload photo',
+      removeBtn: 'Remove',
+      removeThisImageTitle: 'Remove this image',
+      cropZoom: 'Crop / Zoom',
+      panX: 'Frame X',
+      panY: 'Frame Y',
+      brightness: 'Brightness (darken / lighten)',
+      contrast: 'Contrast',
+      saturation: 'Saturation',
+      relativeSpace: 'Relative space for this photo',
+      transitionTitle: 'Transition, gradient & background',
+      fadeLegibility: 'Bottom legibility gradient',
+      fadePhotoBg: 'Gradient between photo & background',
+      fadeBetween: 'Gradient between images',
+      tintLabel: 'Color tint / wash over photos',
+      vignetteLabel: 'Vignette (dark edges)',
+
+      // Sections Panel
+      sectionsIntro: 'Toggle, edit, and reorder your event categories. The footer stays anchored at the bottom automatically.',
+      toggleSectionTitle: 'Enable or disable {label}',
+      moveSecUp: 'Move section up',
+      moveSecDown: 'Move section down',
+      sec_datetime: 'Date & time',
+      sec_title: 'Event name',
+      sec_divider: 'Visual divider',
+      sec_subtitle: 'Subtitle / Theme',
+      sec_lineup: 'Artists / Lineup',
+      sec_location: 'Event location',
+      sec_details: 'Additional details',
+      sec_cta: 'Tickets / Call to action',
+      sec_socials: 'Social media',
+      sec_qr: 'QR Code',
+      sec_footer: 'Footer / Organizers & logos',
+
+      divLine: 'Line —',
+      divAccent: 'Accent',
+      divPlus: 'Plus +',
+      divHidden: 'Hidden',
+      qrLoadedPreview: 'QR loaded',
+      qrEmptyPreview: 'No QR image',
+      logosCount: '{n} logo(s) · ',
+
+      titleFieldLabel: 'Title (press Enter for line breaks)',
+      titlePlaceholder: 'EVENT FLYER',
+      datetimeFieldLabel: 'Date & time',
+      datetimePlaceholder: 'Sunday, December 11 | 7 PM',
+      visualStyleLabel: 'Visual style',
+      styleText: 'Text',
+      stylePill: 'Pill badge',
+      dividerTypeLabel: 'Divider type',
+      subtitleFieldLabel: 'Subtitle / Work / Theme',
+      subtitlePlaceholder: 'Music, singing & arts event',
+      italicLabel: 'Italic',
+      uppercaseLabel: 'Uppercase',
+      lineupFieldLabel: 'Artists, guests or credits',
+      lineupPlaceholder: 'Guests: Vienna Philharmonic Orchestra, Royal Chamber Choir.\nSoloists: Luciano Pavarotti, Maria Callas.\nConducted by: Wolfgang A. Mozart',
+      lineupHintHtml: 'To bold a subtitle, use <strong>Label:</strong> (colon). Everything before the colon will appear in bold.',
+      locationFieldLabel: 'Venue / Address',
+      locationPlaceholder: 'Main Auditorium. Second floor',
+      locationSecLabel: 'Room / floor details (optional)',
+      locationSecPlaceholder: 'General Hall',
+      showPinLabel: 'Show location pin icon',
+      detailsFieldLabel: 'Additional details',
+      detailsPlaceholder: 'Free admission — first come, first served',
+      ctaFieldLabel: 'Tickets or call to action',
+      ctaPlaceholder: 'Reserve your seat',
+      styleLabel: 'Style',
+      styleCtaPill: 'Highlight button',
+      webLinkLabel: 'Website / Link',
+      igPlaceholder: '@culturalevent',
+      waPlaceholder: '+1 555 019 2834',
+      ttPlaceholder: '@tiktok',
+      webPlaceholder: 'website.com/event',
+      qrImageFieldLabel: 'QR code image',
+      qrChangeBtn: 'Change QR image',
+      qrUploadBtn: 'Upload QR image',
+      qrLabelField: 'Caption next to QR (optional)',
+      qrLabelPlaceholder: 'Scan for more info',
+      qrSizeLabel: 'QR size',
+      qrFrameToggle: 'White frame (recommended for scanning)',
+      footerTextLabel: 'Organizers / footer credits',
+      footerPlaceholder: 'GRAND AUDITORIUM · Cultural Series',
+      footerLogosLabel: 'PNG footer logos (up to 2)',
+      uploadLogoBtn: '+ Upload logo',
+      removeLogoTitle: 'Remove logo',
+      adaptLogosToggle: 'Adapt logo color to text (light/dark)',
+
+      // Style Panel
+      palettesTitle: 'Color pattern (Palettes)',
+      pal_burdeos: 'Symphonic Burgundy',
+      pal_criolla: 'Warm Night',
+      pal_escenario: 'Stage Blue',
+      pal_acustico: 'Acoustic Forest',
+      pal_jazz: 'Jazz Purple',
+      pal_danza: 'Dance Monochrome',
+      pal_terracota: 'Terracotta Folk',
+      pal_marfil: 'Light Ivory',
+      colorBg: 'Background',
+      colorAccent: 'Accent',
+      colorPrimary: 'Primary text',
+      colorSecondary: 'Secondary text',
+      bgFinishLabel: 'Background finish',
+      bgSolid: 'Solid',
+      bgGradient: 'Gradient',
+      bgVignette: 'Vignette',
+      bgGrain: 'Grain',
+      accentBarToggle: 'Bottom accent strip',
+      typoAlignTitle: 'Typography & alignment',
+      fontFamilyLabel: 'Font pairing',
+      font_editorial: 'Editorial Sans (Bold)',
+      font_serif: 'Stage Serif (Elegant)',
+      font_display: 'Impact Display (Show / Dance)',
+      font_classic: 'Modern Classic (Lyric / Jazz)',
+      font_garamond: 'Garamond (Classic / Literary)',
+      textAlignLabel: 'Text alignment',
+      alignLeft: 'Left',
+      alignCenter: 'Center',
+      titleUpperToggle: 'UPPERCASE title',
+      titleSizeLabel: 'Title size',
+      textScaleLabel: 'Overall text scale',
+      textOffsetLabel: 'Vertical text position',
+      sectionGapLabel: 'Section spacing',
+      textShadowLabel: 'Legibility shadow',
+
+      // Export Modal
+      exportModalTitle: 'Export flyer',
+      exportFilenameLabel: 'File name',
+      exportFilenamePlaceholder: 'my-event-flyer',
+      exportTypeLabel: 'File format',
+      exportPngSub: 'Max sharpness',
+      exportJpgSub: 'Great for WhatsApp',
+      exportWebpSub: 'Ultra light',
+      exportQualityLabel: 'Compression quality',
+      exportResolutionLabel: 'Output resolution',
+      exportScale1: 'Standard (1×)',
+      exportScale15: 'High (1.5×)',
+      exportScale2: 'Print (2×)',
+      exportDimsHint: 'Output: {w} × {h} px ({name})',
+      copyImageBtn: 'Copy image',
+      downloadImageBtn: 'Download image',
+
+      // Styles Modal
+      stylesModalTitle: 'My styles & backups',
+      stylesModalHint: 'Save the current style (color palette, fonts, gradients, proportions, and section order) to reuse across future events with consistent branding.',
+      newStylePlaceholder: 'e.g. Acoustic Series 2026',
+      saveStyleBtn: 'Save style',
+      noSavedStyles: 'You have not saved any custom styles yet.',
+      applyBtn: 'Apply',
+      deleteTitle: 'Delete',
+      backupHint: 'Full backup (includes text & settings):',
+      exportJsonBtn: 'Export .json',
+      importJsonBtn: 'Import .json',
+
+      // Express Modal
+      expressModalTitle: 'Express Mode',
+      expressModalSub: 'Fill in the essentials and generate your flyer instantly',
+      expStep1: '1. Template',
+      expTplEditorialName: 'Cultural Editorial',
+      expTplEditorialMeta: 'Post 4:5 · Top photo',
+      expTplNocheName: 'Night (2 Photos)',
+      expTplNocheMeta: 'Story 9:16 · Full background',
+      expTplShowName: 'Show / Live Gig',
+      expTplShowMeta: 'Square 1:1 · Bold impact',
+      expTplClaroName: 'Light Minimal',
+      expTplClaroMeta: 'Post 4:5 · Ivory background',
+      expStep2: '2. Color palette',
+      expStep3: '3. Image(s) max. 3',
+      expOptional: 'Optional',
+      expUploadPrompt: 'Upload 1, 2 or 3 images from your device',
+      expAddAnotherPhoto: 'Add another image ({count}/3)',
+      expStep4: '4. Event details',
+      expTitleLabel: 'Event name',
+      expSubtitleLabel: 'Subtitle / Theme (optional)',
+      expDatetimeLabel: 'Date & time',
+      expLocationLabel: 'Location',
+      expLineupLabel: 'Artists / Lineup (optional)',
+      expLineupHintHtml: 'To bold a subtitle, use <strong>Label:</strong> (colon).',
+      expDetailsLabel: 'Additional details (optional)',
+      expCtaLabel: 'Tickets / Call to action',
+      expIgLabel: 'Instagram (optional)',
+      expWaLabel: 'WhatsApp or Website (optional)',
+      expWaPlaceholder: '+1 555 019 2834 or website.com',
+      expClearTitle: 'Clear fields',
+      expSampleTitle: 'Fill with sample data',
+      cancelBtn: 'Cancel',
+      generateFlyerBtn: 'Generate flyer',
+
+      // Confirmations
+      confirmDefaultTitle: 'Confirm action',
+      confirmDefaultOk: 'Confirm',
+      confirmClearTitle: 'Clear all fields?',
+      confirmClearMsg: 'This will remove all text and images loaded in Express Mode.',
+      confirmClearOk: 'Yes, clear',
+      confirmSampleTitle: 'Replace with sample data?',
+      confirmSampleMsg: 'This will overwrite the current text in the form with sample event details.',
+      confirmSampleOk: 'Yes, replace',
+
+      // Toasts
+      toastTemplateLoaded: 'Template loaded',
+      toastFramingReset: 'Photo framing reset',
+      toastReportConfig: 'Add your Google Form URL in index.html (#btn-report-issue)',
+      toastPhotoLoaded: 'Image loaded: {name}',
+      toastPhotoAdded: 'Photo added: {name}',
+      toastPhotoRemoved: 'Image removed',
+      toastQrLoaded: 'QR code loaded',
+      toastQrRemoved: 'QR image removed',
+      toastStyleSaved: 'Style saved: {name}',
+      toastStyleApplied: 'Style applied while keeping your text & photos',
+      toastJsonExported: 'Project exported as .json',
+      toastJsonImported: 'Project imported successfully',
+      toastJsonInvalid: 'Invalid JSON file',
+      toastDownloaded: 'Downloaded: {file}',
+      toastExportError: 'Could not export image: {err}',
+      toastClipboardUnsupported: 'Your browser cannot copy images directly; please use Download.',
+      toastClipboardCopied: 'Flyer copied to clipboard (ready to paste)',
+      toastClipboardFailed: 'Could not copy to clipboard in this mode; please use Download.',
+      toastExpressGenerated: 'Flyer generated! Ready to export or fine-tune.',
+      toastLangChanged: 'Language switched to English',
+
+      // Sample placeholders
+      phOrquesta: 'Sample: Orchestra & Tango',
+      phBallet: 'Sample: Classical Ballet',
+      phOpera: 'Sample: Opera Theater'
+    }
+  };
+
+  let currentLang = 'es';
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_LANG);
+    if (saved === 'en' || saved === 'es') currentLang = saved;
+  } catch (_) {}
+
+  function t(key, vars) {
+    const table = DICT[currentLang] || DICT.es;
+    let str = table[key] !== undefined ? table[key] : (DICT.es[key] !== undefined ? DICT.es[key] : key);
+    if (vars) {
+      Object.keys(vars).forEach((k) => {
+        str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+      });
+    }
+    return str;
+  }
+
+  function applyStaticDom() {
+    document.documentElement.lang = currentLang;
+    document.title = t('pageTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.dataset.i18nTitle));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+
+    const badge = document.getElementById('lang-current-code');
+    if (badge) badge.textContent = currentLang.toUpperCase();
+
+    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.setLang === currentLang);
+    });
+  }
+
+  function setLang(lang) {
+    if (lang !== 'es' && lang !== 'en') return;
+    if (lang === currentLang) return;
+    currentLang = lang;
+    try {
+      localStorage.setItem(STORAGE_KEY_LANG, currentLang);
+    } catch (_) {}
+    applyStaticDom();
+    listeners.forEach((fn) => fn(currentLang));
+  }
+
+  function onChange(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  }
+
+  Flyeapp.i18n = {
+    get lang() {
+      return currentLang;
+    },
+    t,
+    setLang,
+    applyStaticDom,
+    onChange
+  };
+})(window);

@@ -150,17 +150,30 @@
     footer: 'Pie / Organizadores y logos'
   };
 
+  function tr(key, fallback) {
+    return (Flyeapp.i18n && Flyeapp.i18n.t) ? Flyeapp.i18n.t(key) : fallback;
+  }
+
+  function isEnglish() {
+    return Boolean(Flyeapp.i18n && Flyeapp.i18n.lang === 'en');
+  }
+
   const PLACEHOLDER_IMAGES = [
-    { id: 'orquesta', src: 'assets/placeholders/orquesta.jpg', name: 'Ejemplo: Orquesta y Tango' },
-    { id: 'ballet', src: 'assets/placeholders/ballet.jpg', name: 'Ejemplo: Ballet Clásico' },
-    { id: 'opera', src: 'assets/placeholders/opera.jpg', name: 'Ejemplo: Ópera en Teatro' }
+    { id: 'orquesta', src: 'assets/placeholders/orquesta.jpg', nameKey: 'phOrquesta', name: 'Ejemplo: Orquesta y Tango' },
+    { id: 'ballet', src: 'assets/placeholders/ballet.jpg', nameKey: 'phBallet', name: 'Ejemplo: Ballet Clásico' },
+    { id: 'opera', src: 'assets/placeholders/opera.jpg', nameKey: 'phOpera', name: 'Ejemplo: Ópera en Teatro' }
   ];
 
   function pickRandomPlaceholder(excludeSrcs) {
     const excluded = new Set(excludeSrcs || []);
     const pool = PLACEHOLDER_IMAGES.filter((p) => !excluded.has(p.src));
     const list = pool.length ? pool : PLACEHOLDER_IMAGES;
-    return list[Math.floor(Math.random() * list.length)];
+    const chosen = list[Math.floor(Math.random() * list.length)];
+    return {
+      id: chosen.id,
+      src: chosen.src,
+      name: tr(chosen.nameKey, chosen.name)
+    };
   }
 
   function makeImageSlot(overrides) {
@@ -198,6 +211,7 @@
   }
 
   function makeTemplate(templateId) {
+    const en = isEnglish();
     if (templateId === 'noche') {
       const ph1 = pickRandomPlaceholder();
       const ph2 = pickRandomPlaceholder([ph1.src]);
@@ -243,16 +257,16 @@
         ],
         sectionOrder: ['datetime', 'title', 'divider', 'subtitle', 'location', 'details', 'cta', 'socials', 'lineup', 'qr', 'footer'],
         sections: {
-          datetime: { enabled: true, text: 'SÁB 5 · DIC', style: 'pill' },
-          title: { enabled: true, text: 'TRASNOCHE\nCRIOLLA' },
+          datetime: { enabled: true, text: en ? 'SAT · DEC 5' : 'SÁB 5 · DIC', style: 'pill' },
+          title: { enabled: true, text: en ? 'ACOUSTIC\nLATE NIGHT' : 'TRASNOCHE\nCRIOLLA' },
           divider: { enabled: true, style: 'plus' },
-          subtitle: { enabled: true, text: 'MICRÓFONO ABIERTO\nY GUITARREADA', italic: false, uppercase: true, size: 1.05 },
+          subtitle: { enabled: true, text: en ? 'OPEN MIC\n& LIVE JAM SESSION' : 'MICRÓFONO ABIERTO\nY GUITARREADA', italic: false, uppercase: true, size: 1.05 },
           lineup: { enabled: false, text: '' },
-          location: { enabled: true, text: 'AV. DE LAS ARTES 2085', secondary: '', showPin: true },
-          details: { enabled: true, text: '[ Apertura de puertas: 20 hs ]' },
-          cta: { enabled: true, text: 'Reservá tu lugar', style: 'text' },
-          socials: { enabled: true, instagram: '@trasnochecriolla', whatsapp: '', tiktok: '', web: '' },
-          qr: { enabled: false, src: null, name: '', label: 'Escaneá para entradas', size: 150, frame: true },
+          location: { enabled: true, text: en ? '2085 ARTS AVENUE' : 'AV. DE LAS ARTES 2085', secondary: '', showPin: true },
+          details: { enabled: true, text: en ? '[ Doors open at 8 PM ]' : '[ Apertura de puertas: 20 hs ]' },
+          cta: { enabled: true, text: en ? 'Reserve your seat' : 'Reservá tu lugar', style: 'text' },
+          socials: { enabled: true, instagram: en ? '@acousticnight' : '@trasnochecriolla', whatsapp: '', tiktok: '', web: '' },
+          qr: { enabled: false, src: null, name: '', label: en ? 'Scan for tickets' : 'Escaneá para entradas', size: 150, frame: true },
           footer: { enabled: false, text: '', logos: [], invertLogos: true }
         }
       };
@@ -300,16 +314,16 @@
         ],
         sectionOrder: ['datetime', 'title', 'divider', 'subtitle', 'lineup', 'location', 'details', 'cta', 'socials', 'qr', 'footer'],
         sections: {
-          datetime: { enabled: true, text: 'VIERNES 18 DE DICIEMBRE · 21:30 H', style: 'pill' },
-          title: { enabled: true, text: 'SESIÓN DE DANZA\n& RITMO EN VIVO' },
+          datetime: { enabled: true, text: en ? 'FRIDAY, DECEMBER 18 · 9:30 PM' : 'VIERNES 18 DE DICIEMBRE · 21:30 H', style: 'pill' },
+          title: { enabled: true, text: en ? 'LIVE DANCE\n& RHYTHM SESSION' : 'SESIÓN DE DANZA\n& RITMO EN VIVO' },
           divider: { enabled: true, style: 'accent' },
-          subtitle: { enabled: true, text: 'Noche de improvisación, percusión y movimiento', italic: false, uppercase: false, size: 0.95 },
-          lineup: { enabled: true, text: 'Música en vivo: Trío Percusión Sur\nInvitados: Compañía Movimiento Libre' },
-          location: { enabled: true, text: 'Centro Cultural El Galpón', secondary: 'Sala Principal · Av. Central 4500', showPin: true },
+          subtitle: { enabled: true, text: en ? 'An evening of improvisation, percussion & movement' : 'Noche de improvisación, percusión y movimiento', italic: false, uppercase: false, size: 0.95 },
+          lineup: { enabled: true, text: en ? 'Live music: Southern Percussion Trio\nGuests: Free Movement Dance Company' : 'Música en vivo: Trío Percusión Sur\nInvitados: Compañía Movimiento Libre' },
+          location: { enabled: true, text: en ? 'The Loft Cultural Center' : 'Centro Cultural El Galpón', secondary: en ? 'Main Hall · 4500 Central Ave' : 'Sala Principal · Av. Central 4500', showPin: true },
           details: { enabled: false, text: '' },
-          cta: { enabled: true, text: 'Entradas en puerta · Capacidad limitada', style: 'pill' },
-          socials: { enabled: true, instagram: '@elgalpon.vivo', whatsapp: '1123456789', tiktok: '', web: '' },
-          qr: { enabled: false, src: null, name: '', label: 'Escaneá para entradas', size: 150, frame: true },
+          cta: { enabled: true, text: en ? 'Tickets at the door · Limited capacity' : 'Entradas en puerta · Capacidad limitada', style: 'pill' },
+          socials: { enabled: true, instagram: en ? '@theloft.live' : '@elgalpon.vivo', whatsapp: en ? '+1 555 019 2834' : '1123456789', tiktok: '', web: '' },
+          qr: { enabled: false, src: null, name: '', label: en ? 'Scan for tickets' : 'Escaneá para entradas', size: 150, frame: true },
           footer: { enabled: false, text: '', logos: [], invertLogos: true }
         }
       };
@@ -357,22 +371,22 @@
         ],
         sectionOrder: ['title', 'divider', 'subtitle', 'lineup', 'datetime', 'location', 'details', 'cta', 'socials', 'qr', 'footer'],
         sections: {
-          title: { enabled: true, text: 'Ciclo de Canto\nde Cámara' },
+          title: { enabled: true, text: en ? 'Chamber Vocal\nRecital Series' : 'Ciclo de Canto\nde Cámara' },
           divider: { enabled: true, style: 'accent' },
-          subtitle: { enabled: true, text: 'Arias y canciones clásicas para voz y piano', italic: true, uppercase: false, size: 1.0 },
-          lineup: { enabled: true, text: 'Soprano: Maria Callas\nPiano: Frédéric Chopin\nInvitado especial: Cuarteto de Cuerdas Fantasía' },
-          datetime: { enabled: true, text: 'Sábado 12 de diciembre, 18:30 h', style: 'clean' },
-          location: { enabled: true, text: 'Salón Dorado · Casa de la Música', secondary: 'Sala General', showPin: false },
-          details: { enabled: true, text: 'Entrada libre y gratuita por orden de llegada' },
+          subtitle: { enabled: true, text: en ? 'Classical arias and art songs for voice & piano' : 'Arias y canciones clásicas para voz y piano', italic: true, uppercase: false, size: 1.0 },
+          lineup: { enabled: true, text: en ? 'Soprano: Maria Callas\nPiano: Frédéric Chopin\nSpecial guest: Fantasia String Quartet' : 'Soprano: Maria Callas\nPiano: Frédéric Chopin\nInvitado especial: Cuarteto de Cuerdas Fantasía' },
+          datetime: { enabled: true, text: en ? 'Saturday, December 12 · 6:30 PM' : 'Sábado 12 de diciembre, 18:30 h', style: 'clean' },
+          location: { enabled: true, text: en ? 'Golden Hall · House of Music' : 'Salón Dorado · Casa de la Música', secondary: en ? 'General Hall' : 'Sala General', showPin: false },
+          details: { enabled: true, text: en ? 'Free admission — first come, first served' : 'Entrada libre y gratuita por orden de llegada' },
           cta: { enabled: false, text: '', style: 'text' },
-          socials: { enabled: true, instagram: '@ciclodecamara', whatsapp: '', tiktok: '', web: 'pagina.com/evento' },
-          qr: { enabled: false, src: null, name: '', label: 'Escaneá para más info', size: 150, frame: true },
-          footer: { enabled: true, text: 'GRAN AUDITORIO  ·  Ciclo Cultural', logos: [], invertLogos: false }
+          socials: { enabled: true, instagram: en ? '@chamberseries' : '@ciclodecamara', whatsapp: '', tiktok: '', web: en ? 'website.com/event' : 'pagina.com/evento' },
+          qr: { enabled: false, src: null, name: '', label: en ? 'Scan for more info' : 'Escaneá para más info', size: 150, frame: true },
+          footer: { enabled: true, text: en ? 'GRAND AUDITORIUM  ·  Cultural Series' : 'GRAN AUDITORIO  ·  Ciclo Cultural', logos: [], invertLogos: false }
         }
       };
     }
 
-    // Default: 'editorial' (inspirada directamente en clean.png / 2.jpeg)
+    // Default: 'editorial'
     return {
       templateId: 'editorial',
       format: '4:5',
@@ -414,20 +428,28 @@
       ],
       sectionOrder: ['title', 'divider', 'subtitle', 'lineup', 'datetime', 'location', 'details', 'cta', 'socials', 'qr', 'footer'],
       sections: {
-        title: { enabled: true, text: 'FLYER PARA EVENTO' },
+        title: { enabled: true, text: en ? 'EVENT FLYER' : 'FLYER PARA EVENTO' },
         divider: { enabled: true, style: 'line' },
-        subtitle: { enabled: true, text: 'Evento de música, canto y arte', italic: true, uppercase: false, size: 1.0 },
+        subtitle: { enabled: true, text: en ? 'Music, singing & arts event' : 'Evento de música, canto y arte', italic: true, uppercase: false, size: 1.0 },
         lineup: {
           enabled: true,
-          text: 'Invitados: Orquesta Filarmónica de Viena, Coro Real de Cámara.\nSolistas: Luciano Pavarotti, Maria Callas.\nDirección: Wolfgang A. Mozart'
+          text: en
+            ? 'Guests: Vienna Philharmonic Orchestra, Royal Chamber Choir.\nSoloists: Luciano Pavarotti, Maria Callas.\nConducted by: Wolfgang A. Mozart'
+            : 'Invitados: Orquesta Filarmónica de Viena, Coro Real de Cámara.\nSolistas: Luciano Pavarotti, Maria Callas.\nDirección: Wolfgang A. Mozart'
         },
-        datetime: { enabled: true, text: 'Domingo, 11 de diciembre | 19hs', style: 'clean' },
-        location: { enabled: true, text: 'Auditorio Principal. Segundo piso', secondary: 'Sala General', showPin: true },
-        details: { enabled: true, text: 'Entrada libre y gratuita por orden de llegada' },
-        cta: { enabled: true, text: 'Reservá tu entrada', style: 'pill' },
-        socials: { enabled: true, instagram: '@eventocultural', whatsapp: '1123456789', tiktok: '@tiktok', web: 'pagina.com/evento' },
-        qr: { enabled: false, src: null, name: '', label: 'Escaneá para más info', size: 150, frame: true },
-        footer: { enabled: true, text: 'GRAN AUDITORIO  ·  Ciclo Cultural', logos: [], invertLogos: true }
+        datetime: { enabled: true, text: en ? 'Sunday, December 11 | 7 PM' : 'Domingo, 11 de diciembre | 19hs', style: 'clean' },
+        location: { enabled: true, text: en ? 'Main Auditorium. Second floor' : 'Auditorio Principal. Segundo piso', secondary: en ? 'General Hall' : 'Sala General', showPin: true },
+        details: { enabled: true, text: en ? 'Free admission — first come, first served' : 'Entrada libre y gratuita por orden de llegada' },
+        cta: { enabled: true, text: en ? 'Reserve your seat' : 'Reservá tu entrada', style: 'pill' },
+        socials: {
+          enabled: true,
+          instagram: en ? '@culturalevent' : '@eventocultural',
+          whatsapp: en ? '+1 555 019 2834' : '1123456789',
+          tiktok: '@tiktok',
+          web: en ? 'website.com/event' : 'pagina.com/evento'
+        },
+        qr: { enabled: false, src: null, name: '', label: en ? 'Scan for more info' : 'Escaneá para más info', size: 150, frame: true },
+        footer: { enabled: true, text: en ? 'GRAND AUDITORIUM  ·  Cultural Series' : 'GRAN AUDITORIO  ·  Ciclo Cultural', logos: [], invertLogos: true }
       }
     };
   }

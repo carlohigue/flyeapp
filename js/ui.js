@@ -3,6 +3,15 @@
 
   const Flyeapp = (global.Flyeapp = global.Flyeapp || {});
 
+  function t(key, vars) {
+    return (Flyeapp.i18n && Flyeapp.i18n.t) ? Flyeapp.i18n.t(key, vars) : key;
+  }
+
+  function formatName(fmtId) {
+    const map = { '4:5': 'fmt45Name', '9:16': 'fmt916Name', '1:1': 'fmt11Name', '16:9': 'fmt169Name' };
+    return t(map[fmtId] || 'fmt45Name');
+  }
+
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -53,7 +62,7 @@
     html += `
       <div class="group-card">
         <div class="group-header">
-          <h3 class="group-title">Proporción de imagen</h3>
+          <h3 class="group-title">${esc(t('imgRatioTitle'))}</h3>
           <span class="value-badge" id="badge-img-ratio">${ratioPct}%</span>
         </div>
 
@@ -66,10 +75,10 @@
         </div>
 
         <div class="field-row">
-          <span class="field-label">Ubicación de las fotos</span>
+          <span class="field-label">${esc(t('imgPlacement'))}</span>
           <div class="segmented" id="img-pos-group">
-            <button type="button" class="seg-btn ${layout.imagePosition !== 'bottom' ? 'active' : ''}" data-pos="top" ${ratioPct >= 99 ? 'disabled' : ''}>Arriba</button>
-            <button type="button" class="seg-btn ${layout.imagePosition === 'bottom' ? 'active' : ''}" data-pos="bottom" ${ratioPct >= 99 ? 'disabled' : ''}>Abajo</button>
+            <button type="button" class="seg-btn ${layout.imagePosition !== 'bottom' ? 'active' : ''}" data-pos="top" ${ratioPct >= 99 ? 'disabled' : ''}>${esc(t('posTop'))}</button>
+            <button type="button" class="seg-btn ${layout.imagePosition === 'bottom' ? 'active' : ''}" data-pos="bottom" ${ratioPct >= 99 ? 'disabled' : ''}>${esc(t('posBottom'))}</button>
           </div>
         </div>
       </div>
@@ -78,15 +87,15 @@
     // 2. Lista de imágenes (0 a 3)
     html += `<div class="group-card">
       <div class="group-header">
-        <h3 class="group-title">Fotos (${state.images.length}/3)</h3>
-        ${state.images.length < 3 ? '<button type="button" class="btn btn-ghost btn-sm" id="btn-add-image">+ Agregar foto</button>' : ''}
+        <h3 class="group-title">${esc(t('photosTitle', { count: state.images.length }))}</h3>
+        ${state.images.length < 3 ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-add-image">${esc(t('addPhoto'))}</button>` : ''}
       </div>`;
 
     if (state.images.length === 0) {
       html += `
         <label class="upload-zone" for="file-slot-empty">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Sin fotos — subir una imagen o arrastrarla aquí</span>
+          <span>${esc(t('noPhotosPrompt'))}</span>
         </label>
         <input type="file" id="file-slot-empty" accept="image/*" hidden>
       `;
@@ -96,26 +105,26 @@
       const isOpen = idx === activeIdx;
       const previewSrc = slot.src || slot.placeholderSrc;
       const thumbHtml = previewSrc
-        ? `<img src="${previewSrc}" alt="Foto ${idx + 1}">`
+        ? `<img src="${previewSrc}" alt="${esc(t('imageN', { n: idx + 1 }))}">`
         : `<div class="slot-thumb slot-thumb-demo" style="border:none;width:100%;height:100%">EJ.</div>`;
       const subtitle = slot.src
-        ? (slot.name || 'Imagen cargada')
-        : (slot.name ? slot.name + ' (ejemplo)' : 'Ejemplo — sube tu propia foto');
+        ? (slot.name || t('imgLoaded'))
+        : (slot.name ? slot.name + t('imgExampleSuffix') : t('imgExampleFallback'));
 
       html += `
         <div class="image-slot-card ${isOpen ? 'active-slot' : ''}" data-slot-idx="${idx}">
           <div class="image-slot-head" data-action="select-slot" data-idx="${idx}">
             <div class="slot-thumb">${thumbHtml}</div>
             <div class="slot-info">
-              <div class="slot-title">Imagen ${idx + 1}</div>
+              <div class="slot-title">${esc(t('imageN', { n: idx + 1 }))}</div>
               <div class="slot-sub">${esc(subtitle)}</div>
             </div>
             <div class="slot-actions">
               ${state.images.length > 1 ? `
-                <button type="button" class="icon-btn" data-action="move-img-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Subir">↑</button>
-                <button type="button" class="icon-btn" data-action="move-img-down" data-idx="${idx}" ${idx === state.images.length - 1 ? 'disabled' : ''} title="Bajar">↓</button>
+                <button type="button" class="icon-btn" data-action="move-img-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="${esc(t('moveUp'))}">↑</button>
+                <button type="button" class="icon-btn" data-action="move-img-down" data-idx="${idx}" ${idx === state.images.length - 1 ? 'disabled' : ''} title="${esc(t('moveDown'))}">↓</button>
               ` : ''}
-              <button type="button" class="icon-btn btn-danger-ghost" data-action="remove-img" data-idx="${idx}" title="Remover imagen">✕</button>
+              <button type="button" class="icon-btn btn-danger-ghost" data-action="remove-img" data-idx="${idx}" title="${esc(t('removeImageTitle'))}">✕</button>
             </div>
           </div>
           ${isOpen ? `
@@ -123,15 +132,15 @@
               <div class="field-row">
                 <label class="upload-zone" for="file-slot-${idx}" style="flex:1">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span>${slot.src ? 'Cambiar foto' : 'Subir foto'}</span>
+                  <span>${esc(slot.src ? t('changePhoto') : t('uploadPhoto'))}</span>
                 </label>
-                <button type="button" class="btn btn-ghost btn-sm" data-action="remove-img" data-idx="${idx}" title="Quitar esta imagen">Quitar</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="remove-img" data-idx="${idx}" title="${esc(t('removeThisImageTitle'))}">${esc(t('removeBtn'))}</button>
               </div>
               <input type="file" id="file-slot-${idx}" data-file-slot="${idx}" accept="image/*" hidden>
 
               <div class="field">
                 <div class="field-row">
-                  <label for="slot-zoom-${idx}">Recorte / Zoom</label>
+                  <label for="slot-zoom-${idx}">${esc(t('cropZoom'))}</label>
                   <span class="value-badge" id="val-zoom-${idx}">${Math.round(slot.zoom * 100)}%</span>
                 </div>
                 <input type="range" id="slot-zoom-${idx}" data-slot-prop="zoom" data-idx="${idx}" min="100" max="300" value="${Math.round(slot.zoom * 100)}">
@@ -140,14 +149,14 @@
               <div class="field-grid-2">
                 <div class="field">
                   <div class="field-row">
-                    <label for="slot-panx-${idx}">Encuadre X</label>
+                    <label for="slot-panx-${idx}">${esc(t('panX'))}</label>
                     <span class="value-badge" id="val-panx-${idx}">${Math.round(slot.panX * 100)}%</span>
                   </div>
                   <input type="range" id="slot-panx-${idx}" data-slot-prop="panX" data-idx="${idx}" min="0" max="100" value="${Math.round(slot.panX * 100)}">
                 </div>
                 <div class="field">
                   <div class="field-row">
-                    <label for="slot-pany-${idx}">Encuadre Y</label>
+                    <label for="slot-pany-${idx}">${esc(t('panY'))}</label>
                     <span class="value-badge" id="val-pany-${idx}">${Math.round(slot.panY * 100)}%</span>
                   </div>
                   <input type="range" id="slot-pany-${idx}" data-slot-prop="panY" data-idx="${idx}" min="0" max="100" value="${Math.round(slot.panY * 100)}">
@@ -156,7 +165,7 @@
 
               <div class="field">
                 <div class="field-row">
-                  <label for="slot-bright-${idx}">Brillo (oscurecer / aclarar)</label>
+                  <label for="slot-bright-${idx}">${esc(t('brightness'))}</label>
                   <span class="value-badge" id="val-bright-${idx}">${slot.brightness > 0 ? '+' : ''}${slot.brightness}%</span>
                 </div>
                 <input type="range" id="slot-bright-${idx}" data-slot-prop="brightness" data-idx="${idx}" min="-70" max="50" value="${slot.brightness}">
@@ -165,14 +174,14 @@
               <div class="field-grid-2">
                 <div class="field">
                   <div class="field-row">
-                    <label for="slot-contrast-${idx}">Contraste</label>
+                    <label for="slot-contrast-${idx}">${esc(t('contrast'))}</label>
                     <span class="value-badge" id="val-contrast-${idx}">${slot.contrast}%</span>
                   </div>
                   <input type="range" id="slot-contrast-${idx}" data-slot-prop="contrast" data-idx="${idx}" min="50" max="160" value="${slot.contrast}">
                 </div>
                 <div class="field">
                   <div class="field-row">
-                    <label for="slot-sat-${idx}">Saturación</label>
+                    <label for="slot-sat-${idx}">${esc(t('saturation'))}</label>
                     <span class="value-badge" id="val-sat-${idx}">${slot.saturation}%</span>
                   </div>
                   <input type="range" id="slot-sat-${idx}" data-slot-prop="saturation" data-idx="${idx}" min="0" max="150" value="${slot.saturation}">
@@ -182,7 +191,7 @@
               ${state.images.length > 1 ? `
                 <div class="field">
                   <div class="field-row">
-                    <label for="slot-weight-${idx}">Espacio relativo de esta foto</label>
+                    <label for="slot-weight-${idx}">${esc(t('relativeSpace'))}</label>
                     <span class="value-badge" id="val-weight-${idx}">${slot.weight}</span>
                   </div>
                   <input type="range" id="slot-weight-${idx}" data-slot-prop="weight" data-idx="${idx}" min="15" max="85" value="${slot.weight}">
@@ -199,12 +208,12 @@
     // 3. Degradados y tinte de fondo
     html += `
       <div class="group-card">
-        <h3 class="group-title">Transición, degradado y fondo</h3>
+        <h3 class="group-title">${esc(t('transitionTitle'))}</h3>
 
         <div class="field-row">
           <label class="toggle">
             <input type="checkbox" id="chk-fade-bg" ${layout.fadeEnabled ? 'checked' : ''}>
-            <span>${ratioPct >= 99 ? 'Degradado inferior de legibilidad' : 'Degradado entre foto y fondo'}</span>
+            <span>${esc(ratioPct >= 99 ? t('fadeLegibility') : t('fadePhotoBg'))}</span>
           </label>
           <span class="value-badge" id="badge-fade-h">${Math.round(layout.fadeHeight * 100)}%</span>
         </div>
@@ -214,7 +223,7 @@
           <div class="field-row" style="margin-top:4px">
             <label class="toggle">
               <input type="checkbox" id="chk-fade-between" ${layout.betweenFadeEnabled ? 'checked' : ''}>
-              <span>Degradado entre imágenes</span>
+              <span>${esc(t('fadeBetween'))}</span>
             </label>
             <span class="value-badge" id="badge-fade-between">${Math.round(layout.betweenFadeHeight * 100)}%</span>
           </div>
@@ -223,7 +232,7 @@
 
         <div class="field" style="margin-top:4px">
           <div class="field-row">
-            <label for="range-tint-op">Tinte / veladura sobre fotos</label>
+            <label for="range-tint-op">${esc(t('tintLabel'))}</label>
             <span class="value-badge" id="badge-tint-op">${Math.round(layout.tintOpacity * 100)}%</span>
           </div>
           <div class="field-row">
@@ -234,7 +243,7 @@
 
         <div class="field">
           <div class="field-row">
-            <label for="range-vignette">Viñeta (bordes oscuros)</label>
+            <label for="range-vignette">${esc(t('vignetteLabel'))}</label>
             <span class="value-badge" id="badge-vignette">${Math.round(layout.vignette * 100)}%</span>
           </div>
           <input type="range" id="range-vignette" min="0" max="80" value="${Math.round(layout.vignette * 100)}">
@@ -327,7 +336,7 @@
             s.images.splice(idx, 1);
             Flyeapp.store.runtime.activeImageIndex = Math.max(0, Math.min(Flyeapp.store.runtime.activeImageIndex, s.images.length - 1));
           }, { rebuildUI: true });
-          showToast('Imagen removida');
+          showToast(t('toastPhotoRemoved'));
         }
       });
     });
@@ -348,7 +357,7 @@
             }));
             Flyeapp.store.runtime.activeImageIndex = s.images.length - 1;
           }, { rebuildUI: true });
-          showToast('Imagen cargada: ' + fileName);
+          showToast(t('toastPhotoLoaded', { name: fileName }));
         });
       });
     }
@@ -371,7 +380,7 @@
             slot.panX = 0.5;
             slot.panY = 0.5;
           }, { rebuildUI: true });
-          showToast('Imagen cargada: ' + fileName);
+          showToast(t('toastPhotoLoaded', { name: fileName }));
         });
       });
     });
@@ -500,18 +509,18 @@
   function getSectionPreview(id, sec) {
     if (!sec) return '';
     if (id === 'divider') {
-      const names = { line: 'Línea —', plus: 'Símbolo +', accent: 'Barra acento', none: 'Oculto' };
+      const names = { line: t('divLine'), plus: t('divPlus'), accent: t('divAccent'), none: t('divHidden') };
       return names[sec.style] || '';
     }
     if (id === 'socials') {
       return [sec.instagram, sec.whatsapp, sec.tiktok, sec.web].filter(Boolean).join(' · ');
     }
     if (id === 'qr') {
-      return sec.src ? (sec.label || sec.name || 'QR cargado') : 'Sin imagen QR';
+      return sec.src ? (sec.label || sec.name || t('qrLoadedPreview')) : t('qrEmptyPreview');
     }
     if (id === 'footer') {
       const logosCount = (sec.logos || []).length;
-      return (logosCount ? logosCount + ' logo(s) · ' : '') + (sec.text || '');
+      return (logosCount ? t('logosCount', { n: logosCount }) : '') + (sec.text || '');
     }
     return String(sec.text || '').replace(/\s+/g, ' ').trim();
   }
@@ -520,8 +529,8 @@
     if (id === 'title') {
       return `
         <div class="field">
-          <label for="sec-title-text">Título (usa Enter para cortar líneas)</label>
-          <textarea id="sec-title-text" class="textarea" rows="3" data-sec="title" data-prop="text" placeholder="FLYER PARA EVENTO">${esc(sec.text)}</textarea>
+          <label for="sec-title-text">${esc(t('titleFieldLabel'))}</label>
+          <textarea id="sec-title-text" class="textarea" rows="3" data-sec="title" data-prop="text" placeholder="${esc(t('titlePlaceholder'))}">${esc(sec.text)}</textarea>
         </div>
       `;
     }
@@ -529,14 +538,14 @@
     if (id === 'datetime') {
       return `
         <div class="field">
-          <label for="sec-datetime-text">Fecha y hora</label>
-          <input type="text" id="sec-datetime-text" class="input" data-sec="datetime" data-prop="text" value="${esc(sec.text)}" placeholder="Domingo, 11 de diciembre | 19hs">
+          <label for="sec-datetime-text">${esc(t('datetimeFieldLabel'))}</label>
+          <input type="text" id="sec-datetime-text" class="input" data-sec="datetime" data-prop="text" value="${esc(sec.text)}" placeholder="${esc(t('datetimePlaceholder'))}">
         </div>
         <div class="field-row">
-          <span class="field-label">Estilo visual</span>
+          <span class="field-label">${esc(t('visualStyleLabel'))}</span>
           <div class="segmented" data-sec-seg="datetime" data-prop="style">
-            <button type="button" class="seg-btn ${sec.style !== 'pill' ? 'active' : ''}" data-val="clean">Texto</button>
-            <button type="button" class="seg-btn ${sec.style === 'pill' ? 'active' : ''}" data-val="pill">Etiqueta (Pill)</button>
+            <button type="button" class="seg-btn ${sec.style !== 'pill' ? 'active' : ''}" data-val="clean">${esc(t('styleText'))}</button>
+            <button type="button" class="seg-btn ${sec.style === 'pill' ? 'active' : ''}" data-val="pill">${esc(t('stylePill'))}</button>
           </div>
         </div>
       `;
@@ -545,11 +554,11 @@
     if (id === 'divider') {
       return `
         <div class="field">
-          <span class="field-label">Tipo de separador</span>
+          <span class="field-label">${esc(t('dividerTypeLabel'))}</span>
           <div class="segmented segmented-full" data-sec-seg="divider" data-prop="style">
-            <button type="button" class="seg-btn ${sec.style === 'line' ? 'active' : ''}" data-val="line">Línea —</button>
-            <button type="button" class="seg-btn ${sec.style === 'accent' ? 'active' : ''}" data-val="accent">Acento</button>
-            <button type="button" class="seg-btn ${sec.style === 'plus' ? 'active' : ''}" data-val="plus">Símbolo +</button>
+            <button type="button" class="seg-btn ${sec.style === 'line' ? 'active' : ''}" data-val="line">${esc(t('divLine'))}</button>
+            <button type="button" class="seg-btn ${sec.style === 'accent' ? 'active' : ''}" data-val="accent">${esc(t('divAccent'))}</button>
+            <button type="button" class="seg-btn ${sec.style === 'plus' ? 'active' : ''}" data-val="plus">${esc(t('divPlus'))}</button>
           </div>
         </div>
       `;
@@ -558,17 +567,17 @@
     if (id === 'subtitle') {
       return `
         <div class="field">
-          <label for="sec-subtitle-text">Subtítulo / Obra / Temática</label>
-          <textarea id="sec-subtitle-text" class="textarea" rows="2" data-sec="subtitle" data-prop="text" placeholder="Evento de música, canto y arte">${esc(sec.text)}</textarea>
+          <label for="sec-subtitle-text">${esc(t('subtitleFieldLabel'))}</label>
+          <textarea id="sec-subtitle-text" class="textarea" rows="2" data-sec="subtitle" data-prop="text" placeholder="${esc(t('subtitlePlaceholder'))}">${esc(sec.text)}</textarea>
         </div>
         <div class="field-row">
           <label class="toggle">
             <input type="checkbox" data-sec-chk="subtitle" data-prop="italic" ${sec.italic ? 'checked' : ''}>
-            <span>Cursiva</span>
+            <span>${esc(t('italicLabel'))}</span>
           </label>
           <label class="toggle">
             <input type="checkbox" data-sec-chk="subtitle" data-prop="uppercase" ${sec.uppercase ? 'checked' : ''}>
-            <span>Mayúsculas</span>
+            <span>${esc(t('uppercaseLabel'))}</span>
           </label>
         </div>
       `;
@@ -577,9 +586,9 @@
     if (id === 'lineup') {
       return `
         <div class="field">
-          <label for="sec-lineup-text">Artistas, invitados o créditos</label>
-          <textarea id="sec-lineup-text" class="textarea" rows="4" data-sec="lineup" data-prop="text" placeholder="Invitados: Orquesta Filarmónica de Viena, Coro Real de Cámara.&#10;Solistas: Luciano Pavarotti, Maria Callas.&#10;Dirección: Wolfgang A. Mozart">${esc(sec.text)}</textarea>
-          <p class="hint">Para poner en negritas un subtítulo, utiliza <strong>Etiqueta:</strong> (dos puntos). Esto va a colocar el texto que pones antes de los dos puntos en negritas.</p>
+          <label for="sec-lineup-text">${esc(t('lineupFieldLabel'))}</label>
+          <textarea id="sec-lineup-text" class="textarea" rows="4" data-sec="lineup" data-prop="text" placeholder="${esc(t('lineupPlaceholder'))}">${esc(sec.text)}</textarea>
+          <p class="hint">${t('lineupHintHtml')}</p>
         </div>
       `;
     }
@@ -587,16 +596,16 @@
     if (id === 'location') {
       return `
         <div class="field">
-          <label for="sec-loc-text">Lugar / Dirección</label>
-          <input type="text" id="sec-loc-text" class="input" data-sec="location" data-prop="text" value="${esc(sec.text)}" placeholder="Auditorio Principal. Segundo piso">
+          <label for="sec-loc-text">${esc(t('locationFieldLabel'))}</label>
+          <input type="text" id="sec-loc-text" class="input" data-sec="location" data-prop="text" value="${esc(sec.text)}" placeholder="${esc(t('locationPlaceholder'))}">
         </div>
         <div class="field">
-          <label for="sec-loc-sec">Detalle de sala / piso (opcional)</label>
-          <input type="text" id="sec-loc-sec" class="input" data-sec="location" data-prop="secondary" value="${esc(sec.secondary)}" placeholder="Sala General">
+          <label for="sec-loc-sec">${esc(t('locationSecLabel'))}</label>
+          <input type="text" id="sec-loc-sec" class="input" data-sec="location" data-prop="secondary" value="${esc(sec.secondary)}" placeholder="${esc(t('locationSecPlaceholder'))}">
         </div>
         <label class="toggle">
           <input type="checkbox" data-sec-chk="location" data-prop="showPin" ${sec.showPin ? 'checked' : ''}>
-          <span>Mostrar ícono de ubicación</span>
+          <span>${esc(t('showPinLabel'))}</span>
         </label>
       `;
     }
@@ -604,8 +613,8 @@
     if (id === 'details') {
       return `
         <div class="field">
-          <label for="sec-details-text">Detalles de interés</label>
-          <textarea id="sec-details-text" class="textarea" rows="2" data-sec="details" data-prop="text" placeholder="Entrada libre y gratuita por orden de llegada">${esc(sec.text)}</textarea>
+          <label for="sec-details-text">${esc(t('detailsFieldLabel'))}</label>
+          <textarea id="sec-details-text" class="textarea" rows="2" data-sec="details" data-prop="text" placeholder="${esc(t('detailsPlaceholder'))}">${esc(sec.text)}</textarea>
         </div>
       `;
     }
@@ -613,14 +622,14 @@
     if (id === 'cta') {
       return `
         <div class="field">
-          <label for="sec-cta-text">Entradas o llamado a la acción</label>
-          <input type="text" id="sec-cta-text" class="input" data-sec="cta" data-prop="text" value="${esc(sec.text)}" placeholder="Reservá tu entrada">
+          <label for="sec-cta-text">${esc(t('ctaFieldLabel'))}</label>
+          <input type="text" id="sec-cta-text" class="input" data-sec="cta" data-prop="text" value="${esc(sec.text)}" placeholder="${esc(t('ctaPlaceholder'))}">
         </div>
         <div class="field-row">
-          <span class="field-label">Estilo</span>
+          <span class="field-label">${esc(t('styleLabel'))}</span>
           <div class="segmented" data-sec-seg="cta" data-prop="style">
-            <button type="button" class="seg-btn ${sec.style !== 'pill' ? 'active' : ''}" data-val="text">Texto</button>
-            <button type="button" class="seg-btn ${sec.style === 'pill' ? 'active' : ''}" data-val="pill">Botón destacado</button>
+            <button type="button" class="seg-btn ${sec.style !== 'pill' ? 'active' : ''}" data-val="text">${esc(t('styleText'))}</button>
+            <button type="button" class="seg-btn ${sec.style === 'pill' ? 'active' : ''}" data-val="pill">${esc(t('styleCtaPill'))}</button>
           </div>
         </div>
       `;
@@ -631,21 +640,21 @@
         <div class="field-grid-2">
           <div class="field">
             <label for="sec-soc-ig">Instagram</label>
-            <input type="text" id="sec-soc-ig" class="input" data-sec="socials" data-prop="instagram" value="${esc(sec.instagram)}" placeholder="@eventocultural">
+            <input type="text" id="sec-soc-ig" class="input" data-sec="socials" data-prop="instagram" value="${esc(sec.instagram)}" placeholder="${esc(t('igPlaceholder'))}">
           </div>
           <div class="field">
             <label for="sec-soc-wa">WhatsApp</label>
-            <input type="text" id="sec-soc-wa" class="input" data-sec="socials" data-prop="whatsapp" value="${esc(sec.whatsapp)}" placeholder="1123456789">
+            <input type="text" id="sec-soc-wa" class="input" data-sec="socials" data-prop="whatsapp" value="${esc(sec.whatsapp)}" placeholder="${esc(t('waPlaceholder'))}">
           </div>
         </div>
         <div class="field-grid-2">
           <div class="field">
             <label for="sec-soc-tt">TikTok</label>
-            <input type="text" id="sec-soc-tt" class="input" data-sec="socials" data-prop="tiktok" value="${esc(sec.tiktok)}" placeholder="@tiktok">
+            <input type="text" id="sec-soc-tt" class="input" data-sec="socials" data-prop="tiktok" value="${esc(sec.tiktok)}" placeholder="${esc(t('ttPlaceholder'))}">
           </div>
           <div class="field">
-            <label for="sec-soc-web">Web / Link</label>
-            <input type="text" id="sec-soc-web" class="input" data-sec="socials" data-prop="web" value="${esc(sec.web)}" placeholder="pagina.com/evento">
+            <label for="sec-soc-web">${esc(t('webLinkLabel'))}</label>
+            <input type="text" id="sec-soc-web" class="input" data-sec="socials" data-prop="web" value="${esc(sec.web)}" placeholder="${esc(t('webPlaceholder'))}">
           </div>
         </div>
       `;
@@ -655,31 +664,31 @@
       const qrSize = Math.round(Number(sec.size) || 150);
       return `
         <div class="field">
-          <span class="field-label">Imagen del código QR</span>
+          <span class="field-label">${esc(t('qrImageFieldLabel'))}</span>
           <div class="qr-preview-row">
-            ${sec.src ? `<img class="qr-preview-thumb" src="${sec.src}" alt="Código QR">` : ''}
+            ${sec.src ? `<img class="qr-preview-thumb" src="${sec.src}" alt="QR">` : ''}
             <label class="upload-zone" for="input-qr-image" style="flex:1">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>${sec.src ? 'Cambiar imagen QR' : 'Subir imagen QR'}</span>
+              <span>${esc(sec.src ? t('qrChangeBtn') : t('qrUploadBtn'))}</span>
             </label>
-            ${sec.src ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-remove-qr" title="Quitar QR">Quitar</button>` : ''}
+            ${sec.src ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-remove-qr" title="${esc(t('removeBtn'))}">${esc(t('removeBtn'))}</button>` : ''}
           </div>
           <input type="file" id="input-qr-image" accept="image/*" hidden>
         </div>
         <div class="field">
-          <label for="sec-qr-label">Texto junto al QR (opcional)</label>
-          <input type="text" id="sec-qr-label" class="input" data-sec="qr" data-prop="label" value="${esc(sec.label)}" placeholder="Escaneá para más info">
+          <label for="sec-qr-label">${esc(t('qrLabelField'))}</label>
+          <input type="text" id="sec-qr-label" class="input" data-sec="qr" data-prop="label" value="${esc(sec.label)}" placeholder="${esc(t('qrLabelPlaceholder'))}">
         </div>
         <div class="field">
           <div class="field-row">
-            <label for="range-qr-size">Tamaño del QR</label>
+            <label for="range-qr-size">${esc(t('qrSizeLabel'))}</label>
             <span class="value-badge" id="badge-qr-size">${qrSize} px</span>
           </div>
           <input type="range" id="range-qr-size" min="90" max="280" value="${qrSize}">
         </div>
         <label class="toggle">
           <input type="checkbox" data-sec-chk="qr" data-prop="frame" ${sec.frame !== false ? 'checked' : ''}>
-          <span>Marco blanco (recomendado para escanear)</span>
+          <span>${esc(t('qrFrameToggle'))}</span>
         </label>
       `;
     }
@@ -688,20 +697,20 @@
       const logos = sec.logos || [];
       return `
         <div class="field">
-          <label for="sec-footer-text">Organizadores / créditos al pie</label>
-          <input type="text" id="sec-footer-text" class="input" data-sec="footer" data-prop="text" value="${esc(sec.text)}" placeholder="GRAN AUDITORIO · Ciclo Cultural">
+          <label for="sec-footer-text">${esc(t('footerTextLabel'))}</label>
+          <input type="text" id="sec-footer-text" class="input" data-sec="footer" data-prop="text" value="${esc(sec.text)}" placeholder="${esc(t('footerPlaceholder'))}">
         </div>
         <div class="field">
-          <span class="field-label">Logos PNG al pie (hasta 2)</span>
+          <span class="field-label">${esc(t('footerLogosLabel'))}</span>
           <div class="logo-row" style="flex-wrap:wrap">
             ${logos.map((l, i) => `
               <div class="logo-chip">
                 <img src="${l.src}" alt="Logo ${i + 1}">
-                <button type="button" class="icon-btn btn-danger-ghost" data-remove-logo="${i}" title="Quitar logo">✕</button>
+                <button type="button" class="icon-btn btn-danger-ghost" data-remove-logo="${i}" title="${esc(t('removeLogoTitle'))}">✕</button>
               </div>
             `).join('')}
             ${logos.length < 2 ? `
-              <label class="btn btn-ghost btn-sm" for="input-footer-logo">+ Subir logo</label>
+              <label class="btn btn-ghost btn-sm" for="input-footer-logo">${esc(t('uploadLogoBtn'))}</label>
               <input type="file" id="input-footer-logo" accept="image/*" hidden>
             ` : ''}
           </div>
@@ -709,7 +718,7 @@
         ${logos.length > 0 ? `
           <label class="toggle">
             <input type="checkbox" data-sec-chk="footer" data-prop="invertLogos" ${sec.invertLogos ? 'checked' : ''}>
-            <span>Adaptar color de logos al texto (blanco/oscuro)</span>
+            <span>${esc(t('adaptLogosToggle'))}</span>
           </label>
         ` : ''}
       `;
@@ -724,20 +733,20 @@
     const rt = Flyeapp.store.runtime;
     const order = state.sectionOrder;
 
-    let html = `<p class="hint">Activa, edita y reordena las categorías de tu evento. El pie queda anclado abajo automáticamente.</p>`;
+    let html = `<p class="hint">${esc(t('sectionsIntro'))}</p>`;
 
     order.forEach((id, idx) => {
       const sec = state.sections[id];
       if (!sec) return;
       const isOpen = rt.openSectionId === id;
-      const label = Flyeapp.presets.SECTION_LABELS[id] || id;
+      const label = t('sec_' + id);
       const preview = getSectionPreview(id, sec);
       const isFooter = id === 'footer';
 
       html += `
         <div class="section-item ${isOpen ? 'is-open' : ''} ${sec.enabled ? '' : 'is-disabled'}" data-section-card="${id}">
           <div class="section-head">
-            <label class="toggle" title="Activar o desactivar ${esc(label)}">
+            <label class="toggle" title="${esc(t('toggleSectionTitle', { label }))}">
               <input type="checkbox" data-toggle-section="${id}" ${sec.enabled ? 'checked' : ''}>
             </label>
             <button type="button" class="section-title-btn" data-open-section="${id}">
@@ -745,8 +754,8 @@
               ${!isOpen && preview ? `<span class="section-preview">${esc(preview)}</span>` : ''}
             </button>
             ${!isFooter ? `
-              <button type="button" class="icon-btn" data-move-sec="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Subir sección">↑</button>
-              <button type="button" class="icon-btn" data-move-sec="down" data-idx="${idx}" ${idx >= order.length - 1 || order[idx + 1] === 'footer' ? 'disabled' : ''} title="Bajar sección">↓</button>
+              <button type="button" class="icon-btn" data-move-sec="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="${esc(t('moveSecUp'))}">↑</button>
+              <button type="button" class="icon-btn" data-move-sec="down" data-idx="${idx}" ${idx >= order.length - 1 || order[idx + 1] === 'footer' ? 'disabled' : ''} title="${esc(t('moveSecDown'))}">↓</button>
             ` : ''}
           </div>
           ${isOpen ? `<div class="section-body">${buildSectionFieldsHtml(id, sec)}</div>` : ''}
@@ -838,7 +847,7 @@
             s.sections.qr.name = name;
             s.sections.qr.enabled = true;
           }, { rebuildUI: true });
-          showToast('Código QR cargado');
+          showToast(t('toastQrLoaded'));
         });
       });
     }
@@ -850,7 +859,7 @@
           s.sections.qr.src = null;
           s.sections.qr.name = '';
         }, { rebuildUI: true });
-        showToast('Imagen QR quitada');
+        showToast(t('toastQrRemoved'));
       });
     }
 
@@ -902,7 +911,7 @@
 
     let html = `
       <div class="group-card">
-        <h3 class="group-title">Patrón de colores (Paletas)</h3>
+        <h3 class="group-title">${esc(t('palettesTitle'))}</h3>
         <div class="palette-grid">
           ${Flyeapp.presets.PALETTES.map((pal) => `
             <button type="button" class="palette-chip ${colors.paletteId === pal.id ? 'active' : ''}" data-palette="${pal.id}">
@@ -911,7 +920,7 @@
                 <span class="swatch-dot" style="background:${pal.accent}"></span>
                 <span class="swatch-dot" style="background:${pal.textPrimary}"></span>
               </span>
-              <span>${esc(pal.name)}</span>
+              <span>${esc(t('pal_' + pal.id))}</span>
             </button>
           `).join('')}
         </div>
@@ -919,36 +928,36 @@
         <div class="color-pickers-grid">
           <label class="color-field">
             <input type="color" data-color-key="bg" value="${esc(colors.bg)}">
-            <div class="color-field-meta"><span>Fondo</span><code>${esc(colors.bg)}</code></div>
+            <div class="color-field-meta"><span>${esc(t('colorBg'))}</span><code>${esc(colors.bg)}</code></div>
           </label>
           <label class="color-field">
             <input type="color" data-color-key="accent" value="${esc(colors.accent)}">
-            <div class="color-field-meta"><span>Acento</span><code>${esc(colors.accent)}</code></div>
+            <div class="color-field-meta"><span>${esc(t('colorAccent'))}</span><code>${esc(colors.accent)}</code></div>
           </label>
           <label class="color-field">
             <input type="color" data-color-key="textPrimary" value="${esc(colors.textPrimary)}">
-            <div class="color-field-meta"><span>Texto principal</span><code>${esc(colors.textPrimary)}</code></div>
+            <div class="color-field-meta"><span>${esc(t('colorPrimary'))}</span><code>${esc(colors.textPrimary)}</code></div>
           </label>
           <label class="color-field">
             <input type="color" data-color-key="textSecondary" value="${esc(colors.textSecondary)}">
-            <div class="color-field-meta"><span>Texto secundario</span><code>${esc(colors.textSecondary)}</code></div>
+            <div class="color-field-meta"><span>${esc(t('colorSecondary'))}</span><code>${esc(colors.textSecondary)}</code></div>
           </label>
         </div>
 
         <div class="field">
-          <span class="field-label">Acabado del fondo</span>
+          <span class="field-label">${esc(t('bgFinishLabel'))}</span>
           <div class="segmented segmented-full" id="bg-pattern-group">
-            <button type="button" class="seg-btn ${layout.bgPattern === 'solid' ? 'active' : ''}" data-pattern="solid">Sólido</button>
-            <button type="button" class="seg-btn ${layout.bgPattern === 'gradient' ? 'active' : ''}" data-pattern="gradient">Degradado</button>
-            <button type="button" class="seg-btn ${layout.bgPattern === 'vignette' ? 'active' : ''}" data-pattern="vignette">Viñeta</button>
-            <button type="button" class="seg-btn ${layout.bgPattern === 'grain' ? 'active' : ''}" data-pattern="grain">Grano</button>
+            <button type="button" class="seg-btn ${layout.bgPattern === 'solid' ? 'active' : ''}" data-pattern="solid">${esc(t('bgSolid'))}</button>
+            <button type="button" class="seg-btn ${layout.bgPattern === 'gradient' ? 'active' : ''}" data-pattern="gradient">${esc(t('bgGradient'))}</button>
+            <button type="button" class="seg-btn ${layout.bgPattern === 'vignette' ? 'active' : ''}" data-pattern="vignette">${esc(t('bgVignette'))}</button>
+            <button type="button" class="seg-btn ${layout.bgPattern === 'grain' ? 'active' : ''}" data-pattern="grain">${esc(t('bgGrain'))}</button>
           </div>
         </div>
 
         <div class="field-row">
           <label class="toggle">
             <input type="checkbox" id="chk-accent-bar" ${layout.accentBar ? 'checked' : ''}>
-            <span>Franja inferior de color</span>
+            <span>${esc(t('accentBarToggle'))}</span>
           </label>
           <span class="value-badge" id="badge-bar-h">${layout.accentBarHeight || 16} px</span>
         </div>
@@ -956,33 +965,33 @@
       </div>
 
       <div class="group-card">
-        <h3 class="group-title">Tipografía y alineación</h3>
+        <h3 class="group-title">${esc(t('typoAlignTitle'))}</h3>
 
         <div class="field">
-          <label for="select-font-pair">Familia tipográfica</label>
+          <label for="select-font-pair">${esc(t('fontFamilyLabel'))}</label>
           <select id="select-font-pair" class="select">
             ${Object.values(Flyeapp.presets.FONT_PAIRS).map((fp) => `
-              <option value="${fp.id}" ${typography.fontPair === fp.id ? 'selected' : ''}>${esc(fp.name)}</option>
+              <option value="${fp.id}" ${typography.fontPair === fp.id ? 'selected' : ''}>${esc(t('font_' + fp.id))}</option>
             `).join('')}
           </select>
         </div>
 
         <div class="field-row">
-          <span class="field-label">Alineación del texto</span>
+          <span class="field-label">${esc(t('textAlignLabel'))}</span>
           <div class="segmented" id="align-group">
-            <button type="button" class="seg-btn ${layout.textAlign !== 'center' ? 'active' : ''}" data-align="left">Izquierda</button>
-            <button type="button" class="seg-btn ${layout.textAlign === 'center' ? 'active' : ''}" data-align="center">Centro</button>
+            <button type="button" class="seg-btn ${layout.textAlign !== 'center' ? 'active' : ''}" data-align="left">${esc(t('alignLeft'))}</button>
+            <button type="button" class="seg-btn ${layout.textAlign === 'center' ? 'active' : ''}" data-align="center">${esc(t('alignCenter'))}</button>
           </div>
         </div>
 
         <label class="toggle">
           <input type="checkbox" id="chk-title-upper" ${typography.titleUppercase ? 'checked' : ''}>
-          <span>Título en MAYÚSCULAS</span>
+          <span>${esc(t('titleUpperToggle'))}</span>
         </label>
 
         <div class="field">
           <div class="field-row">
-            <label for="range-title-size">Tamaño del título</label>
+            <label for="range-title-size">${esc(t('titleSizeLabel'))}</label>
             <span class="value-badge" id="badge-title-size">${Math.round(typography.titleSize * 100)}%</span>
           </div>
           <input type="range" id="range-title-size" min="65" max="150" value="${Math.round(typography.titleSize * 100)}">
@@ -990,7 +999,7 @@
 
         <div class="field">
           <div class="field-row">
-            <label for="range-text-scale">Escala general del texto</label>
+            <label for="range-text-scale">${esc(t('textScaleLabel'))}</label>
             <span class="value-badge" id="badge-text-scale">${Math.round(layout.textScale * 100)}%</span>
           </div>
           <input type="range" id="range-text-scale" min="75" max="130" value="${Math.round(layout.textScale * 100)}">
@@ -998,7 +1007,7 @@
 
         <div class="field">
           <div class="field-row">
-            <label for="range-text-offset">Posición vertical del texto</label>
+            <label for="range-text-offset">${esc(t('textOffsetLabel'))}</label>
             <span class="value-badge" id="badge-text-offset">${Math.round(layout.textOffsetY * 100)}%</span>
           </div>
           <input type="range" id="range-text-offset" min="-28" max="28" value="${Math.round(layout.textOffsetY * 100)}">
@@ -1006,7 +1015,7 @@
 
         <div class="field">
           <div class="field-row">
-            <label for="range-sec-gap">Espaciado entre secciones</label>
+            <label for="range-sec-gap">${esc(t('sectionGapLabel'))}</label>
             <span class="value-badge" id="badge-sec-gap">${Math.round(layout.sectionGap * 100)}%</span>
           </div>
           <input type="range" id="range-sec-gap" min="55" max="160" value="${Math.round(layout.sectionGap * 100)}">
@@ -1014,7 +1023,7 @@
 
         <div class="field">
           <div class="field-row">
-            <label for="range-text-shadow">Sombra de legibilidad</label>
+            <label for="range-text-shadow">${esc(t('textShadowLabel'))}</label>
             <span class="value-badge" id="badge-text-shadow">${Math.round(typography.textShadow * 100)}%</span>
           </div>
           <input type="range" id="range-text-shadow" min="0" max="100" value="${Math.round(typography.textShadow * 100)}">
@@ -1130,7 +1139,7 @@
     if (!list) return;
     const styles = Flyeapp.store.runtime.savedStyles;
     if (!styles.length) {
-      list.innerHTML = `<p class="hint">Todavía no guardaste ningún estilo propio.</p>`;
+      list.innerHTML = `<p class="hint">${esc(t('noSavedStyles'))}</p>`;
       return;
     }
     list.innerHTML = styles.map((st) => `
@@ -1144,8 +1153,8 @@
           <span class="saved-style-name">${esc(st.name)}</span>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-ghost btn-sm" data-apply-style="${esc(st.id)}">Aplicar</button>
-          <button type="button" class="icon-btn btn-danger-ghost" data-delete-style="${esc(st.id)}" title="Eliminar">✕</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-apply-style="${esc(st.id)}">${esc(t('applyBtn'))}</button>
+          <button type="button" class="icon-btn btn-danger-ghost" data-delete-style="${esc(st.id)}" title="${esc(t('deleteTitle'))}">✕</button>
         </div>
       </div>
     `).join('');
@@ -1153,7 +1162,7 @@
     list.querySelectorAll('[data-apply-style]').forEach((btn) => {
       btn.addEventListener('click', () => {
         Flyeapp.store.applySavedStyle(btn.dataset.applyStyle);
-        showToast('Estilo aplicado manteniendo tus textos y fotos');
+        showToast(t('toastStyleApplied'));
         document.getElementById('styles-dialog').close();
       });
     });
@@ -1178,7 +1187,7 @@
     const fmt = Flyeapp.presets.FORMATS[state.format] || Flyeapp.presets.FORMATS['4:5'];
     const meta = document.getElementById('stage-meta');
     if (meta) {
-      meta.textContent = `${fmt.width} × ${fmt.height} px · ${fmt.name}`;
+      meta.textContent = `${fmt.width} × ${fmt.height} px · ${formatName(fmt.id)}`;
     }
   }
 
