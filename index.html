@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flyeapp — Creador simple de flyers para eventos</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600;1,700&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" aria-label="Flyeapp">
+          <svg class="brand-logo" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff5e8a"/>
+                <stop offset="58%" stop-color="#c81e5a"/>
+                <stop offset="100%" stop-color="#4a0a24"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="15" fill="url(#brand-grad)"/>
+            <path d="M12 23.5 L23.5 32 L12 40.5" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M43.5 38.5 C40 37.5 39 33 42 30.8 C45.5 28.4 51 31 51 36.5 C51 42.5 45 45.8 39 44.8 C32.7 43.7 30 37.5 33 31.8 C36 26 46.5 21.5 47.3 14.5 C47.8 10.6 44.7 8.8 42.7 11.4 C40.1 14.8 41.3 23.5 43 34.5 L44.7 48.2 C45.2 52.2 42 55.2 38.1 54.5 C35.5 54 34.5 51.6 36 49.8" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="36.7" cy="50.4" r="2.2" fill="#ffffff"/>
+          </svg>
+          <span class="brand-name">Flyeapp</span>
+        </div>
+
+        <div class="topbar-group">
+          <label class="sr-only" for="template-select">Plantilla base</label>
+          <select id="template-select" class="select-compact" title="Cambiar plantilla base">
+            <option value="editorial">Plantilla: Editorial Cultural</option>
+            <option value="noche">Plantilla: Noche (2 Fotos)</option>
+            <option value="show">Plantilla: Show / Recital</option>
+            <option value="claro">Plantilla: Minimalista Claro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-center" role="group" aria-label="Formato del flyer">
+        <div class="segmented" id="format-segmented">
+          <button type="button" class="seg-btn active" data-format="4:5" title="Instagram Post (1080×1350)">4:5 <span class="seg-sub">Post</span></button>
+          <button type="button" class="seg-btn" data-format="9:16" title="Historia / WhatsApp Status (1080×1920)">9:16 <span class="seg-sub">Historia</span></button>
+          <button type="button" class="seg-btn" data-format="1:1" title="Cuadrado / WhatsApp (1080×1080)">1:1 <span class="seg-sub">Cuadrado</span></button>
+          <button type="button" class="seg-btn" data-format="16:9" title="Horizontal / Banner (1920×1080)">16:9 <span class="seg-sub">Banner</span></button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-ghost" id="btn-styles-modal" title="Guardar o aplicar tus estilos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Estilos</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-export-modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Exportar</span>
+        </button>
+        <!-- Reemplaza href="#" por la URL de tu formulario de Google -->
+        <a href="#" id="btn-report-issue" class="btn btn-ghost btn-sm btn-report" target="_blank" rel="noopener noreferrer" title="Reportar un problema o sugerencia">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Reportar problema</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Cuerpo principal -->
+    <main class="workspace">
+      <!-- Panel izquierdo de controles -->
+      <aside class="sidebar" aria-label="Controles del flyer">
+        <nav class="tabs" role="tablist" aria-label="Categorías de edición">
+          <button type="button" role="tab" class="tab-btn active" data-tab="images" aria-selected="true" aria-controls="panel-images" id="tab-images">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Imágenes
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-tab="content" aria-selected="false" aria-controls="panel-content" id="tab-content">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="12" y2="17"/></svg>
+            Secciones
+          </button>
+          <button type="button" role="tab" class="tab-btn" data-tab="style" aria-selected="false" aria-controls="panel-style" id="tab-style">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+            Estilo
+          </button>
+        </nav>
+
+        <div class="sidebar-scroll">
+          <section id="panel-images" class="tab-panel active" role="tabpanel" aria-labelledby="tab-images"></section>
+          <section id="panel-content" class="tab-panel" role="tabpanel" aria-labelledby="tab-content"></section>
+          <section id="panel-style" class="tab-panel" role="tabpanel" aria-labelledby="tab-style"></section>
+        </div>
+      </aside>
+
+      <!-- Área de vista previa en vivo -->
+      <section class="stage" id="canvas-stage" aria-label="Vista previa del flyer">
+        <div class="stage-inner">
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="flyer-canvas" width="1080" height="1350"></canvas>
+            <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+              <div class="drop-overlay-box">Suelta tu imagen aquí para agregarla al flyer</div>
+            </div>
+          </div>
+          <div class="stage-bar">
+            <span class="stage-meta" id="stage-meta">1080 × 1350 px · Instagram Post (4:5)</span>
+            <span class="stage-tip" id="stage-tip">Arrastra una foto en el lienzo para encuadrar · Rueda para zoom</span>
+            <button type="button" class="btn-link" id="btn-reset-framing" title="Restablecer recorte de fotos">Centrar fotos</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Diálogo de Exportación -->
+  <dialog id="export-dialog" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2>Exportar flyer</h2>
+        <button type="submit" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="export-filename">Nombre del archivo</label>
+          <input type="text" id="export-filename" class="input" placeholder="mi-evento-flyer">
+        </div>
+
+        <div class="field">
+          <label>Tipo de archivo</label>
+          <div class="segmented segmented-full" id="export-mime-group">
+            <button type="button" class="seg-btn active" data-mime="image/png">PNG <span class="seg-sub">Máxima nitidez</span></button>
+            <button type="button" class="seg-btn" data-mime="image/jpeg">JPG <span class="seg-sub">Ideal WhatsApp</span></button>
+            <button type="button" class="seg-btn" data-mime="image/webp">WebP <span class="seg-sub">Ultra liviano</span></button>
+          </div>
+        </div>
+
+        <div class="field" id="export-quality-row" hidden>
+          <div class="field-row">
+            <label for="export-quality">Calidad de compresión</label>
+            <span class="value-badge" id="export-quality-val">92%</span>
+          </div>
+          <input type="range" id="export-quality" min="60" max="100" value="92">
+        </div>
+
+        <div class="field">
+          <label>Resolución de salida</label>
+          <div class="segmented segmented-full" id="export-scale-group">
+            <button type="button" class="seg-btn active" data-scale="1">Estándar (1×)</button>
+            <button type="button" class="seg-btn" data-scale="1.5">Alta (1.5×)</button>
+            <button type="button" class="seg-btn" data-scale="2">Impresión (2×)</button>
+          </div>
+          <p class="hint" id="export-dims-hint">Salida: 1080 × 1350 px</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-copy-clipboard">Copiar imagen</button>
+        <button type="button" class="btn btn-primary" id="btn-do-export">Descargar imagen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo de Mis Estilos / Consistencia -->
+  <dialog id="styles-dialog" class="modal">
+    <form method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h2>Mis estilos y respaldos</h2>
+        <button type="submit" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Guarda el estilo actual (paleta de colores, fuentes, degradados, proporciones y orden de secciones) para reutilizarlo en futuros eventos manteniendo consistencia.</p>
+
+        <div class="inline-form">
+          <input type="text" id="new-style-name" class="input" placeholder="Ej: Ciclo Acústico 2026">
+          <button type="button" class="btn btn-primary" id="btn-save-style">Guardar estilo</button>
+        </div>
+
+        <div id="saved-styles-list" class="saved-styles-list"></div>
+
+        <hr class="divider">
+
+        <div class="backup-row">
+          <span class="hint">Respaldo completo (incluye textos y ajustes):</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json">Exportar .json</button>
+            <label class="btn btn-ghost btn-sm" for="input-import-json">Importar .json</label>
+            <input type="file" id="input-import-json" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts clásicos sin servidor requerido (funcionan directo abriendo index.html) -->
+  <script defer src="js/presets.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
