@@ -410,7 +410,10 @@
       let imgSource = null;
       if (slot.src) {
         imgSource = Flyeapp.store.getLoadedImage(slot.src);
-      } else if (slot.demoKind) {
+      } else if (slot.placeholderSrc) {
+        imgSource = Flyeapp.store.getLoadedImage(slot.placeholderSrc);
+      }
+      if (!imgSource && slot.demoKind) {
         imgSource = getDemoCanvas(slot.demoKind);
       }
       if (!imgSource) return;

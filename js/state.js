@@ -85,7 +85,17 @@
     merged.colors = Object.assign(merged.colors, candidate.colors || {});
     merged.typography = Object.assign(merged.typography, candidate.typography || {});
     if (Array.isArray(candidate.images)) {
-      merged.images = candidate.images.slice(0, 3).map((slot) => Flyeapp.presets.makeImageSlot(slot));
+      const usedPlaceholders = [];
+      merged.images = candidate.images.slice(0, 3).map((slot) => {
+        const normalized = Flyeapp.presets.makeImageSlot(slot);
+        if (!normalized.src && !normalized.placeholderSrc && normalized.demoKind) {
+          const ph = Flyeapp.presets.pickRandomPlaceholder(usedPlaceholders);
+          normalized.placeholderSrc = ph.src;
+          normalized.name = ph.name;
+          usedPlaceholders.push(ph.src);
+        }
+        return normalized;
+      });
     }
     if (Array.isArray(candidate.sectionOrder)) {
       const known = Object.keys(Flyeapp.presets.SECTION_LABELS);
@@ -129,6 +139,7 @@
   function preloadAllImages() {
     runtime.state.images.forEach((slot) => {
       if (slot.src) preloadImage(slot.src);
+      else if (slot.placeholderSrc) preloadImage(slot.placeholderSrc);
     });
     const logos = runtime.state.sections.footer && runtime.state.sections.footer.logos;
     if (Array.isArray(logos)) {
@@ -281,6 +292,7 @@
     applyPalette,
     getLoadedImage,
     preloadImage,
+    preloadAllImages,
     restoreDraft,
     saveCurrentStyle,
     applySavedStyle,

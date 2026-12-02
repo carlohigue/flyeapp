@@ -40,6 +40,8 @@ No requiere instalar Node.js ni levantar un servidor local.
 Flyeapp/
 ├── index.html          # Estructura principal del editor y modales
 ├── favicon.svg         # Ícono vectorial (> + clave de sol)
+├── assets/
+│   └── placeholders/   # Imágenes de ejemplo iniciales (orquesta, ballet, ópera)
 ├── css/
 │   └── styles.css      # Estilos de la interfaz
 └── js/

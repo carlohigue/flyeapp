@@ -150,12 +150,26 @@
     footer: 'Pie / Organizadores y logos'
   };
 
+  const PLACEHOLDER_IMAGES = [
+    { id: 'orquesta', src: 'assets/placeholders/orquesta.jpg', name: 'Ejemplo: Orquesta y Tango' },
+    { id: 'ballet', src: 'assets/placeholders/ballet.jpg', name: 'Ejemplo: Ballet Clásico' },
+    { id: 'opera', src: 'assets/placeholders/opera.jpg', name: 'Ejemplo: Ópera en Teatro' }
+  ];
+
+  function pickRandomPlaceholder(excludeSrcs) {
+    const excluded = new Set(excludeSrcs || []);
+    const pool = PLACEHOLDER_IMAGES.filter((p) => !excluded.has(p.src));
+    const list = pool.length ? pool : PLACEHOLDER_IMAGES;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
   function makeImageSlot(overrides) {
     return Object.assign(
       {
         src: null,
+        placeholderSrc: null,
         name: '',
-        demoKind: null, // 'symphony' | 'stageWarm' | 'guitarWarm' | 'danceBlue' | 'acousticLight'
+        demoKind: null, // fallback procedural mientras carga
         weight: 50,
         zoom: 1,
         panX: 0.5,
@@ -168,8 +182,24 @@
     );
   }
 
+  function makePlaceholderSlot(overrides, excludeSrcs) {
+    const ph = pickRandomPlaceholder(excludeSrcs);
+    return makeImageSlot(
+      Object.assign(
+        {
+          placeholderSrc: ph.src,
+          name: ph.name,
+          panY: 0.68
+        },
+        overrides || {}
+      )
+    );
+  }
+
   function makeTemplate(templateId) {
     if (templateId === 'noche') {
+      const ph1 = pickRandomPlaceholder();
+      const ph2 = pickRandomPlaceholder([ph1.src]);
       return {
         templateId: 'noche',
         format: '9:16',
@@ -207,8 +237,8 @@
           textShadow: 0.45
         },
         images: [
-          makeImageSlot({ demoKind: 'stageWarm', name: 'Ejemplo: Escenario (arriba)', weight: 50, brightness: -18, contrast: 108 }),
-          makeImageSlot({ demoKind: 'guitarWarm', name: 'Ejemplo: Guitarra (abajo)', weight: 50, brightness: -22, contrast: 108 })
+          makeImageSlot({ placeholderSrc: ph1.src, demoKind: 'stageWarm', name: ph1.name, weight: 50, panY: 0.68, brightness: -18, contrast: 108 }),
+          makeImageSlot({ placeholderSrc: ph2.src, demoKind: 'guitarWarm', name: ph2.name, weight: 50, panY: 0.68, brightness: -22, contrast: 108 })
         ],
         sectionOrder: ['datetime', 'title', 'divider', 'subtitle', 'location', 'details', 'cta', 'socials', 'lineup', 'qr', 'footer'],
         sections: {
@@ -265,7 +295,7 @@
           textShadow: 0.3
         },
         images: [
-          makeImageSlot({ demoKind: 'danceBlue', name: 'Ejemplo: Escenario azul', weight: 100, brightness: -10, contrast: 112 })
+          makePlaceholderSlot({ demoKind: 'danceBlue', weight: 100, brightness: -10, contrast: 112 })
         ],
         sectionOrder: ['datetime', 'title', 'divider', 'subtitle', 'lineup', 'location', 'details', 'cta', 'socials', 'qr', 'footer'],
         sections: {
@@ -322,7 +352,7 @@
           textShadow: 0
         },
         images: [
-          makeImageSlot({ demoKind: 'acousticLight', name: 'Ejemplo: Acústico claro', weight: 100, brightness: 12, contrast: 102, saturation: 85 })
+          makePlaceholderSlot({ demoKind: 'acousticLight', weight: 100, brightness: 12, contrast: 102, saturation: 85 })
         ],
         sectionOrder: ['title', 'divider', 'subtitle', 'lineup', 'datetime', 'location', 'details', 'cta', 'socials', 'qr', 'footer'],
         sections: {
@@ -379,7 +409,7 @@
         textShadow: 0.28
       },
       images: [
-        makeImageSlot({ demoKind: 'symphony', name: 'Ejemplo: Orquesta (sube tu foto)', weight: 100, brightness: -8, contrast: 106 })
+        makePlaceholderSlot({ demoKind: 'symphony', weight: 100, brightness: -8, contrast: 106 })
       ],
       sectionOrder: ['title', 'divider', 'subtitle', 'lineup', 'datetime', 'location', 'details', 'cta', 'socials', 'qr', 'footer'],
       sections: {
@@ -406,7 +436,10 @@
     PALETTES,
     FONT_PAIRS,
     SECTION_LABELS,
+    PLACEHOLDER_IMAGES,
+    pickRandomPlaceholder,
     makeImageSlot,
+    makePlaceholderSlot,
     makeTemplate
   };
 })(window);

@@ -246,6 +246,7 @@
             }
             const slot = s.images[targetIdx];
             slot.src = reader.result;
+            slot.placeholderSrc = null;
             slot.name = file.name;
             slot.demoKind = null;
             slot.zoom = 1;
@@ -416,6 +417,7 @@
   function init() {
     canvas = document.getElementById('flyer-canvas');
     Flyeapp.store.restoreDraft();
+    Flyeapp.store.preloadAllImages();
 
     initTabs();
     initTopbar();

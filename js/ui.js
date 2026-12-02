@@ -94,12 +94,13 @@
 
     state.images.forEach((slot, idx) => {
       const isOpen = idx === activeIdx;
-      const thumbHtml = slot.src
-        ? `<img src="${slot.src}" alt="Foto ${idx + 1}">`
+      const previewSrc = slot.src || slot.placeholderSrc;
+      const thumbHtml = previewSrc
+        ? `<img src="${previewSrc}" alt="Foto ${idx + 1}">`
         : `<div class="slot-thumb slot-thumb-demo" style="border:none;width:100%;height:100%">EJ.</div>`;
       const subtitle = slot.src
         ? (slot.name || 'Imagen cargada')
-        : 'Ejemplo — sube tu propia foto';
+        : (slot.name ? slot.name + ' (ejemplo)' : 'Ejemplo — sube tu propia foto');
 
       html += `
         <div class="image-slot-card ${isOpen ? 'active-slot' : ''}" data-slot-idx="${idx}">
@@ -287,12 +288,12 @@
           if (s.images.length >= 3) return;
           const demos = ['symphony', 'guitarWarm', 'stageWarm'];
           const nextDemo = demos[s.images.length % demos.length];
-          s.images.push(Flyeapp.presets.makeImageSlot({
+          const used = s.images.map((sl) => sl.placeholderSrc).filter(Boolean);
+          s.images.push(Flyeapp.presets.makePlaceholderSlot({
             demoKind: nextDemo,
-            name: 'Ejemplo ' + (s.images.length + 1),
             weight: 50,
             brightness: -14
-          }));
+          }, used));
           Flyeapp.store.runtime.activeImageIndex = s.images.length - 1;
         }, { rebuildUI: true });
       });
@@ -363,6 +364,7 @@
             const slot = s.images[idx];
             if (!slot) return;
             slot.src = dataUrl;
+            slot.placeholderSrc = null;
             slot.name = fileName;
             slot.demoKind = null;
             slot.zoom = 1;
