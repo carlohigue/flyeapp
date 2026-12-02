@@ -1,6 +1,6 @@
 # Flyeapp
 
-Creador web liviano y minimalista de flyers para eventos de música, canto, danza y actividades culturales. Corre **100% en el navegador** (sin backend, sin frameworks y sin pasos de compilación).
+Creador web liviano y minimalista de flyers para eventos de música, canto, danza y actividades culturales. Corre **100% en el navegador** (sin backend, sin frameworks y sin pasos de compilación). Pensado para uso simple.
 
 ---
 
@@ -55,13 +55,3 @@ Flyeapp/
 ## Configuración opcional
 
 * **Botón "Reportar problema":** para enlazar un formulario propio (por ejemplo, Google Forms), reemplaza `href="#"` en el elemento `#btn-report-issue` dentro de `index.html`.
-
----
-
-## Publicación gratuita
-
-Al ser un sitio estático puro, puedes publicarlo gratis con HTTPS en:
-
-* **GitHub Pages:** en el repositorio ve a **Settings → Pages → Branch: `main` (`/ root`) → Save**.
-* **Cloudflare Pages:** **Workers & Pages → Create → Pages → Direct Upload** (o conectando este repositorio de GitHub).
-* **Netlify:** conecta el repositorio o arrastra la carpeta en **Netlify Drop**.
