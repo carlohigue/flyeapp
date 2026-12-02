@@ -1290,19 +1290,61 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 960px) {
   .topbar {
     height: auto;
-    flex-wrap: wrap;
-    padding: 8px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .topbar-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+  .topbar-group {
+    width: 100%;
+    gap: 8px;
+  }
+  .topbar-group .select-compact {
+    flex: 1;
+    min-width: 0;
+  }
+  .topbar-group .btn-express {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .topbar-center {
-    order: 3;
     width: 100%;
     display: flex;
-    justify-content: center;
+  }
+  #format-segmented {
+    width: 100%;
+  }
+  #format-segmented .seg-btn {
+    flex: 1;
+    padding: 5px 6px;
+  }
+  .topbar-right {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .topbar-right #btn-export-modal {
+    flex: 1;
   }
   .app-shell {
     height: auto;
     min-height: 100dvh;
     overflow: auto;
+    padding-bottom: 68px;
   }
   .workspace {
     flex-direction: column-reverse;
@@ -1315,9 +1357,21 @@ input[type="range"]::-moz-range-thumb {
     border-top: 1px solid var(--border);
   }
   .stage {
-    padding: 16px;
+    padding: 14px 12px;
   }
   #flyer-canvas {
-    max-height: 62vh;
+    max-height: 60vh;
+  }
+  .toast {
+    bottom: 72px;
+    left: 12px;
+    right: 12px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 440px) {
+  #format-segmented .seg-sub {
+    display: none;
   }
 }
