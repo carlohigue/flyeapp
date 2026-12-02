@@ -189,7 +189,8 @@
         {
           placeholderSrc: ph.src,
           name: ph.name,
-          panY: 0.68
+          panX: 0.5,
+          panY: 0.5
         },
         overrides || {}
       )
@@ -237,8 +238,8 @@
           textShadow: 0.45
         },
         images: [
-          makeImageSlot({ placeholderSrc: ph1.src, demoKind: 'stageWarm', name: ph1.name, weight: 50, panY: 0.68, brightness: -18, contrast: 108 }),
-          makeImageSlot({ placeholderSrc: ph2.src, demoKind: 'guitarWarm', name: ph2.name, weight: 50, panY: 0.68, brightness: -22, contrast: 108 })
+          makeImageSlot({ placeholderSrc: ph1.src, demoKind: 'stageWarm', name: ph1.name, weight: 50, panX: 0.5, panY: 0.5, brightness: -18, contrast: 108 }),
+          makeImageSlot({ placeholderSrc: ph2.src, demoKind: 'guitarWarm', name: ph2.name, weight: 50, panX: 0.5, panY: 0.5, brightness: -22, contrast: 108 })
         ],
         sectionOrder: ['datetime', 'title', 'divider', 'subtitle', 'location', 'details', 'cta', 'socials', 'lineup', 'qr', 'footer'],
         sections: {

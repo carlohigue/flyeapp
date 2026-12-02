@@ -6,6 +6,7 @@
   let canvas;
   let lastRenderMetrics = null;
   let rafPending = false;
+  let activeExpressPreview = null;
 
   const exportOpts = {
     mime: 'image/png',
@@ -19,7 +20,8 @@
     requestAnimationFrame(() => {
       rafPending = false;
       if (!canvas) return;
-      const res = Flyeapp.renderer.render(canvas, Flyeapp.store.state, 1);
+      const stateToRender = activeExpressPreview || Flyeapp.store.state;
+      const res = Flyeapp.renderer.render(canvas, stateToRender, 1);
       lastRenderMetrics = res.metrics;
     });
   }
@@ -412,6 +414,386 @@
     });
   }
 
+  /* ================== Modal de Confirmación reutilizable ================== */
+
+  let confirmCallback = null;
+
+  function initConfirmModal() {
+    const dialog = document.getElementById('confirm-dialog');
+    const okBtn = document.getElementById('btn-confirm-ok');
+    if (!dialog || !okBtn) return;
+
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      confirmCallback = null;
+    });
+
+    okBtn.addEventListener('click', () => {
+      const fn = confirmCallback;
+      confirmCallback = null;
+      dialog.close();
+      if (typeof fn === 'function') fn();
+    });
+  }
+
+  function showConfirmModal(opts) {
+    const dialog = document.getElementById('confirm-dialog');
+    const titleEl = document.getElementById('confirm-title');
+    const msgEl = document.getElementById('confirm-message');
+    const okBtn = document.getElementById('btn-confirm-ok');
+    if (!dialog || !titleEl || !msgEl || !okBtn) {
+      if (opts && typeof opts.onConfirm === 'function') opts.onConfirm();
+      return;
+    }
+
+    titleEl.textContent = opts.title || 'Confirmar acción';
+    msgEl.textContent = opts.message || '';
+    okBtn.textContent = opts.confirmLabel || 'Confirmar';
+    okBtn.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+    confirmCallback = opts.onConfirm || null;
+    dialog.showModal();
+  }
+
+  /* ================== Modal de Modo Express ================== */
+
+  function initExpressModal() {
+    const dialog = document.getElementById('express-dialog');
+    const openBtn = document.getElementById('btn-express-modal');
+    const tplGrid = document.getElementById('express-template-grid');
+    const palGrid = document.getElementById('express-palette-grid');
+    const thumbsEl = document.getElementById('express-images-thumbs');
+    const fileInput = document.getElementById('express-file-input');
+    const uploadLabel = document.getElementById('express-upload-label');
+
+    if (!dialog || !openBtn) return;
+
+    const fields = {
+      title: document.getElementById('exp-title'),
+      subtitle: document.getElementById('exp-subtitle'),
+      datetime: document.getElementById('exp-datetime'),
+      location: document.getElementById('exp-location'),
+      lineup: document.getElementById('exp-lineup'),
+      details: document.getElementById('exp-details'),
+      cta: document.getElementById('exp-cta'),
+      ig: document.getElementById('exp-ig'),
+      wa: document.getElementById('exp-wa')
+    };
+
+    const expressDraft = {
+      templateId: 'editorial',
+      paletteId: 'burdeos',
+      images: [] // Array<{ src, name }>
+    };
+
+    const desktopMedia = window.matchMedia('(min-width: 961px)');
+
+    function buildExpressState() {
+      const next = Flyeapp.presets.makeTemplate(expressDraft.templateId);
+      const baseImgDefaults = next.images[0] || Flyeapp.presets.makeImageSlot();
+
+      // Aplicar paleta elegida
+      const pal = Flyeapp.presets.PALETTES.find((p) => p.id === expressDraft.paletteId);
+      if (pal) {
+        next.colors.paletteId = pal.id;
+        next.colors.bg = pal.bg;
+        next.colors.bgSecondary = pal.bgSecondary;
+        next.colors.textPrimary = pal.textPrimary;
+        next.colors.textSecondary = pal.textSecondary;
+        next.colors.accent = pal.accent;
+        next.layout.tintColor = pal.tint;
+      }
+
+      // Si se subieron imágenes, usarlas centradas; si no se subió ninguna, generar flyer sin imagen
+      if (expressDraft.images.length > 0) {
+        const weight = Math.round(100 / expressDraft.images.length);
+        next.images = expressDraft.images.map((img) => Flyeapp.presets.makeImageSlot({
+          src: img.src,
+          placeholderSrc: null,
+          name: img.name,
+          demoKind: null,
+          weight,
+          zoom: 1,
+          panX: 0.5,
+          panY: 0.5,
+          brightness: baseImgDefaults.brightness,
+          contrast: baseImgDefaults.contrast,
+          saturation: baseImgDefaults.saturation
+        }));
+      } else {
+        next.images = [];
+      }
+
+      // Aplicar datos del evento (desactivando secciones vacías para un resultado limpio)
+      const titleVal = fields.title.value.trim();
+      const subtitleVal = fields.subtitle.value.trim();
+      const datetimeVal = fields.datetime.value.trim();
+      const locationVal = fields.location.value.trim();
+      const lineupVal = fields.lineup.value.trim();
+      const detailsVal = fields.details.value.trim();
+      const ctaVal = fields.cta.value.trim();
+      const igVal = fields.ig.value.trim();
+      const waOrWebVal = fields.wa.value.trim();
+      const looksLikeWeb = /[a-z0-9-]+\.[a-z]{2,}/i.test(waOrWebVal) || waOrWebVal.startsWith('http');
+
+      next.sections.title.text = titleVal;
+      next.sections.title.enabled = Boolean(titleVal);
+
+      next.sections.subtitle.text = subtitleVal;
+      next.sections.subtitle.enabled = Boolean(subtitleVal);
+
+      next.sections.divider.enabled = Boolean(titleVal && (subtitleVal || lineupVal));
+
+      next.sections.datetime.text = datetimeVal;
+      next.sections.datetime.enabled = Boolean(datetimeVal);
+
+      next.sections.location.text = locationVal;
+      next.sections.location.secondary = '';
+      next.sections.location.enabled = Boolean(locationVal);
+
+      next.sections.lineup.text = lineupVal;
+      next.sections.lineup.enabled = Boolean(lineupVal);
+
+      next.sections.details.text = detailsVal;
+      next.sections.details.enabled = Boolean(detailsVal);
+
+      next.sections.cta.text = ctaVal;
+      next.sections.cta.enabled = Boolean(ctaVal);
+
+      next.sections.socials.instagram = igVal;
+      next.sections.socials.whatsapp = looksLikeWeb ? '' : waOrWebVal;
+      next.sections.socials.web = looksLikeWeb ? waOrWebVal : '';
+      next.sections.socials.tiktok = '';
+      next.sections.socials.enabled = Boolean(igVal || waOrWebVal);
+
+      // Mantener logos del usuario si ya había subido alguno, pero ocultar texto de ejemplo del pie
+      const prevFooter = Flyeapp.store.state.sections.footer;
+      const hasUserLogos = prevFooter && Array.isArray(prevFooter.logos) && prevFooter.logos.length > 0;
+      next.sections.footer.logos = hasUserLogos ? prevFooter.logos.slice() : [];
+      next.sections.footer.text = '';
+      next.sections.footer.enabled = Boolean(hasUserLogos);
+
+      // Mantener QR del usuario si estaba cargado
+      const prevQr = Flyeapp.store.state.sections.qr;
+      if (prevQr && prevQr.src && prevQr.enabled) {
+        next.sections.qr = Object.assign({}, next.sections.qr, prevQr);
+      }
+
+      return next;
+    }
+
+    function updateLivePreview() {
+      if (!dialog.open || !desktopMedia.matches) return;
+      const previewState = buildExpressState();
+      previewState.images.forEach((sl) => {
+        if (sl.src) Flyeapp.store.preloadImage(sl.src);
+      });
+      activeExpressPreview = previewState;
+      scheduleRender();
+    }
+
+    function renderPalettes() {
+      palGrid.innerHTML = Flyeapp.presets.PALETTES.map((pal) => `
+        <button type="button" class="palette-chip ${expressDraft.paletteId === pal.id ? 'active' : ''}" data-exp-pal="${pal.id}" title="${pal.name}" aria-label="${pal.name}">
+          <span class="swatch-stack">
+            <span class="swatch-dot" style="background:${pal.bg}"></span>
+            <span class="swatch-dot" style="background:${pal.accent}"></span>
+            <span class="swatch-dot" style="background:${pal.textPrimary}"></span>
+          </span>
+        </button>
+      `).join('');
+
+      palGrid.querySelectorAll('[data-exp-pal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          expressDraft.paletteId = btn.dataset.expPal;
+          renderPalettes();
+          updateLivePreview();
+        });
+      });
+    }
+
+    function syncTemplateButtons() {
+      tplGrid.querySelectorAll('[data-tpl]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tpl === expressDraft.templateId);
+      });
+    }
+
+    function renderThumbs() {
+      thumbsEl.innerHTML = expressDraft.images.map((img, idx) => `
+        <div class="express-thumb-card">
+          <img src="${img.src}" alt="Foto ${idx + 1}">
+          <button type="button" class="express-thumb-remove" data-exp-rm="${idx}" aria-label="Quitar foto ${idx + 1}" title="Quitar">✕</button>
+        </div>
+      `).join('');
+
+      thumbsEl.querySelectorAll('[data-exp-rm]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.expRm, 10);
+          expressDraft.images.splice(idx, 1);
+          renderThumbs();
+          updateLivePreview();
+        });
+      });
+
+      const remaining = 3 - expressDraft.images.length;
+      uploadLabel.style.display = remaining > 0 ? '' : 'none';
+      const span = uploadLabel.querySelector('span');
+      if (span) {
+        span.textContent = expressDraft.images.length === 0
+          ? 'Subir 1, 2 o 3 imágenes desde tu equipo'
+          : `Agregar otra imagen (${expressDraft.images.length}/3)`;
+      }
+    }
+
+    function populateFromCurrentState() {
+      const s = Flyeapp.store.state;
+      expressDraft.templateId = s.templateId || 'editorial';
+      expressDraft.paletteId = (s.colors && s.colors.paletteId && s.colors.paletteId !== 'custom')
+        ? s.colors.paletteId
+        : 'burdeos';
+      expressDraft.images = (s.images || [])
+        .filter((sl) => Boolean(sl.src))
+        .slice(0, 3)
+        .map((sl) => ({ src: sl.src, name: sl.name || 'Imagen' }));
+
+      fields.title.value = s.sections.title.enabled ? (s.sections.title.text || '') : '';
+      fields.subtitle.value = s.sections.subtitle.enabled ? (s.sections.subtitle.text || '') : '';
+      fields.datetime.value = s.sections.datetime.enabled ? (s.sections.datetime.text || '') : '';
+      const locMain = s.sections.location.enabled ? (s.sections.location.text || '') : '';
+      const locSec = s.sections.location.enabled ? (s.sections.location.secondary || '') : '';
+      fields.location.value = locSec ? (locMain + (locMain ? ' · ' : '') + locSec) : locMain;
+      fields.lineup.value = s.sections.lineup.enabled ? (s.sections.lineup.text || '') : '';
+      fields.details.value = s.sections.details.enabled ? (s.sections.details.text || '') : '';
+      fields.cta.value = s.sections.cta.enabled ? (s.sections.cta.text || '') : '';
+      fields.ig.value = s.sections.socials.enabled ? (s.sections.socials.instagram || '') : '';
+      fields.wa.value = s.sections.socials.enabled
+        ? (s.sections.socials.whatsapp || s.sections.socials.web || '')
+        : '';
+
+      syncTemplateButtons();
+      renderPalettes();
+      renderThumbs();
+    }
+
+    openBtn.addEventListener('click', () => {
+      populateFromCurrentState();
+      dialog.showModal();
+      updateLivePreview();
+    });
+
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      if (activeExpressPreview) {
+        activeExpressPreview = null;
+        scheduleRender();
+      }
+    });
+
+    // Vista previa en tiempo real al escribir (solo escritorio)
+    Object.values(fields).forEach((el) => {
+      el.addEventListener('input', updateLivePreview);
+    });
+
+    tplGrid.querySelectorAll('[data-tpl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expressDraft.templateId = btn.dataset.tpl;
+        const tplPreview = Flyeapp.presets.makeTemplate(expressDraft.templateId);
+        if (tplPreview.colors && tplPreview.colors.paletteId) {
+          expressDraft.paletteId = tplPreview.colors.paletteId;
+        }
+        syncTemplateButtons();
+        renderPalettes();
+        updateLivePreview();
+      });
+    });
+
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files || []).filter((f) => f.type.startsWith('image/'));
+      const slotsLeft = 3 - expressDraft.images.length;
+      files.slice(0, slotsLeft).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (expressDraft.images.length < 3) {
+            expressDraft.images.push({ src: reader.result, name: file.name });
+            renderThumbs();
+            updateLivePreview();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      fileInput.value = '';
+    });
+
+    function hasAnyTextContent() {
+      return Object.values(fields).some((el) => el.value.trim().length > 0);
+    }
+
+    function applyClearExpress() {
+      Object.values(fields).forEach((el) => { el.value = ''; });
+      expressDraft.images = [];
+      renderThumbs();
+      updateLivePreview();
+      fields.title.focus();
+    }
+
+    function applySampleExpress() {
+      const sample = Flyeapp.presets.makeTemplate('editorial').sections;
+      fields.title.value = sample.title.text;
+      fields.subtitle.value = sample.subtitle.text;
+      fields.datetime.value = sample.datetime.text;
+      fields.location.value = sample.location.secondary
+        ? sample.location.text + ' · ' + sample.location.secondary
+        : sample.location.text;
+      fields.lineup.value = sample.lineup.text;
+      fields.details.value = sample.details.text;
+      fields.cta.value = sample.cta.text;
+      fields.ig.value = sample.socials.instagram;
+      fields.wa.value = sample.socials.whatsapp || sample.socials.web;
+      updateLivePreview();
+    }
+
+    document.getElementById('btn-express-clear').addEventListener('click', () => {
+      if (!hasAnyTextContent() && expressDraft.images.length === 0) {
+        fields.title.focus();
+        return;
+      }
+      showConfirmModal({
+        title: '¿Limpiar todos los campos?',
+        message: 'Se borrarán los textos y las imágenes cargadas en el Modo Express.',
+        confirmLabel: 'Sí, limpiar',
+        danger: true,
+        onConfirm: applyClearExpress
+      });
+    });
+
+    document.getElementById('btn-express-sample').addEventListener('click', () => {
+      if (!hasAnyTextContent()) {
+        applySampleExpress();
+        return;
+      }
+      showConfirmModal({
+        title: '¿Reemplazar con datos de ejemplo?',
+        message: 'Esto sobrescribirá los textos actuales del formulario con la información de ejemplo.',
+        confirmLabel: 'Sí, reemplazar',
+        danger: false,
+        onConfirm: applySampleExpress
+      });
+    });
+
+    document.getElementById('btn-express-apply').addEventListener('click', () => {
+      const next = buildExpressState();
+      activeExpressPreview = null;
+      Flyeapp.store.replaceState(next);
+      dialog.close();
+      Flyeapp.ui.showToast('¡Flyer generado! Ya puedes exportarlo o ajustarlo.');
+    });
+  }
+
   /* ================== Arranque ================== */
 
   function init() {
@@ -424,6 +806,8 @@
     initCanvasInteractions();
     initExportModal();
     initStylesModal();
+    initConfirmModal();
+    initExpressModal();
 
     Flyeapp.store.subscribe((_state, meta) => {
       if (meta && meta.rebuildUI) {

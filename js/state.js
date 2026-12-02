@@ -194,6 +194,13 @@
     notify({ rebuildUI: true });
   }
 
+  function replaceState(nextState) {
+    runtime.state = mergeWithDefaults(nextState);
+    runtime.activeImageIndex = 0;
+    preloadAllImages();
+    notify({ rebuildUI: true });
+  }
+
   function applyPalette(paletteId) {
     const pal = Flyeapp.presets.PALETTES.find((p) => p.id === paletteId);
     if (!pal) return;
@@ -289,6 +296,7 @@
     notify,
     update,
     applyTemplate,
+    replaceState,
     applyPalette,
     getLoadedImage,
     preloadImage,
